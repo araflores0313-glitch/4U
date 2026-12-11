@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Papa's 57th Birthday BINGO! 🎱</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Cormorant+Garamond:ital,wght@1,600;1,700&family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--gold-2:#d4a353;--gold-3:#fce8a6;--gold-4:#fff8de}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:radial-gradient(ellipse at 50% 0%,#2d1b46 0%,#11162a 48%,#03050c 100%);color:#f8fafc;min-height:100vh;padding:16px 12px 32px}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:999}
+.hidden{display:none!important}
+.wrap{max-width:920px;margin:0 auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.back-btn{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border:1px solid rgba(252,232,166,.4);color:#fce8a6;text-decoration:none;padding:8px 15px;border-radius:999px;font-size:13px;font-weight:700}
+.back-btn:hover{background:rgba(212,163,83,.25)}
+.wallet{display:flex;align-items:center;gap:8px;background:rgba(212,163,83,.18);border:1px solid rgba(252,232,166,.45);padding:7px 14px;border-radius:999px;font-size:13px;font-weight:800;color:#fde68a}
+.reload-btn{background:#d4a353;color:#261602;border:none;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;cursor:pointer}
+.bingo-box{background:linear-gradient(155deg,#0f1526 0%,#1c142c 60%,#11182b 100%);border:2.5px solid var(--gold-2);border-radius:24px;padding:22px 18px;box-shadow:0 24px 55px rgba(0,0,0,.6)}
+.hdr{text-align:center;margin-bottom:16px}
+.eyebrow{display:inline-block;font-family:'Cinzel',serif;font-size:10.5px;font-weight:700;letter-spacing:2px;color:var(--gold-3);background:rgba(212,163,83,.16);border:1px solid rgba(252,232,166,.4);padding:5px 14px;border-radius:999px;margin-bottom:8px}
+.hdr h1{font-family:'Playfair Display',serif;font-size:28px;background:linear-gradient(90deg,#fff,#fce8a6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px}
+.hdr p{font-size:13px;color:#cbd5e1}
+.settings{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;background:rgba(255,255,255,.05);border:1px solid rgba(252,232,166,.22);border-radius:16px;padding:12px;margin-bottom:16px}
+.s-item{display:flex;flex-direction:column;align-items:center;gap:4px}
+.s-item label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gold-3)}
+.sel,.tbtn{background:#172038;color:#f8fafc;border:1px solid rgba(212,163,83,.45);border-radius:10px;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;outline:none}
+.tbtn.active{background:linear-gradient(135deg,rgba(212,163,83,.35),rgba(154,107,36,.45));border-color:var(--gold-3);color:var(--gold-4)}
+.caller{display:grid;grid-template-columns:1fr 1.3fr;gap:16px;align-items:center;background:radial-gradient(circle at 25% 50%,rgba(212,163,83,.14),rgba(8,12,24,.85));border:1.5px solid rgba(252,232,166,.35);border-radius:20px;padding:16px;margin-bottom:16px}
+.ball-wrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+.ball{width:112px;height:112px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 28%,#fff 0%,#e2e8f0 45%,#94a3b8 100%);border:4px solid #fffdf5;box-shadow:0 14px 32px rgba(0,0,0,.65),inset 0 -8px 16px rgba(0,0,0,.25)}
+.ball.pop{animation:ballPop .55s cubic-bezier(.34,1.56,.64,1)}
+@keyframes ballPop{0%{transform:scale(.45) rotate(-180deg);opacity:.3}70%{transform:scale(1.1) rotate(10deg);opacity:1}100%{transform:scale(1) rotate(0deg);opacity:1}}
+.ball.ball-B{background:radial-gradient(circle at 30% 28%,#93c5fd,#2563eb 55%,#1e3a8a 100%)}
+.ball.ball-I{background:radial-gradient(circle at 30% 28%,#fda4af,#e11d48 55%,#881337 100%)}
+.ball.ball-N{background:radial-gradient(circle at 30% 28%,#fef08a,#d97706 60%,#78350f 100%)}
+.ball.ball-G{background:radial-gradient(circle at 30% 28%,#86efac,#16a34a 55%,#14532d 100%)}
+.ball.ball-O{background:radial-gradient(circle at 30% 28%,#d8b4fe,#9333ea 55%,#581c87 100%)}
+.ball-in{width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.94);color:#0f172a;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ball-ltr{font-family:'Cinzel',serif;font-size:14px;font-weight:800;line-height:1;color:#92400e}
+.ball-num{font-size:29px;font-weight:800;line-height:1.05}
+.phrase{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:18px;font-weight:700;color:var(--gold-3);text-align:center}
+.info{display:flex;flex-direction:column;gap:10px}
+.stats{display:flex;justify-content:space-between;font-size:12px;color:#cbd5e1;background:rgba(255,255,255,.06);padding:7px 12px;border-radius:10px}
+.rec-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gold-3)}
+.rec-list{display:flex;gap:6px;flex-wrap:wrap;min-height:32px;align-items:center}
+.rchip{font-size:11.5px;font-weight:800;padding:5px 10px;border-radius:999px;color:#fff;border:1px solid rgba(255,255,255,.35)}
+.rchip.B,.mltr.B,.chdr.B{background:#2563eb}.rchip.I,.mltr.I,.chdr.I{background:#e11d48}.rchip.N,.mltr.N,.chdr.N{background:#d97706}.rchip.G,.mltr.G,.chdr.G{background:#16a34a}.rchip.O,.mltr.O,.chdr.O{background:#9333ea}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:none;border-radius:10px;padding:9px 14px;font-size:12.5px;font-weight:700;cursor:pointer}
+.btn-pri{background:linear-gradient(135deg,#fde68a,#d4a353);color:#261602}
+.btn-run{background:linear-gradient(135deg,#fb7185,#be123c);color:#fff}
+.btn-sec{background:rgba(255,255,255,.11);color:#f8fafc;border:1px solid rgba(255,255,255,.22)}
+.mboard{margin-bottom:16px;background:rgba(8,12,24,.65);border:1px solid rgba(212,163,83,.3);border-radius:14px;padding:10px 12px}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.mhead span{font-family:'Cinzel',serif;font-size:11px;font-weight:700;color:var(--gold-3)}
+.mgrid{display:flex;flex-direction:column;gap:4px}
+.mrow{display:grid;grid-template-columns:24px repeat(15,1fr);gap:3px;align-items:center}
+.mltr{font-family:'Cinzel',serif;font-size:11px;font-weight:800;text-align:center;border-radius:4px;padding:3px 0;color:#fff}
+.mnum{font-size:10px;font-weight:700;text-align:center;padding:3px 0;border-radius:4px;background:rgba(255,255,255,.06);color:#64748b}
+.mnum.called{background:linear-gradient(135deg,#fde68a,#d4a353);color:#261602;box-shadow:0 0 8px rgba(252,232,166,.55)}
+.toast{text-align:center;font-size:13px;font-weight:700;color:#fde68a;min-height:22px;margin-bottom:10px}
+.winner{background:linear-gradient(135deg,#fef3c7,#fde68a,#f59e0b);color:#261602;border:2px solid #fff;border-radius:16px;padding:16px;text-align:center;margin-bottom:16px}
+.winner h4{font-family:'Playfair Display',serif;font-size:24px;color:#7c2d12;margin-bottom:4px}
+.winner p{font-size:13.5px;font-weight:700;margin-bottom:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:18px}
+.cbox{background:linear-gradient(180deg,#fffdf7,#f7ebd2);border:2.5px solid var(--gold-2);border-radius:16px;padding:10px;color:#1c1917}
+.cbox.ready{border-color:#f43f5e;box-shadow:0 0 24px rgba(244,63,94,.55)}
+.cbox.win{border-color:#f59e0b;box-shadow:0 0 32px rgba(251,191,36,.85)}
+.cbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.cname{font-family:'Cinzel',serif;font-size:12px;font-weight:800;color:#78350f}
+.cstatus{font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;background:#e7d5b0;color:#78350f}
+.cstatus.ready{background:#be123c;color:#fff1f2}
+.chdrs,.ccells{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.chdrs{margin-bottom:4px}
+.chdr{font-family:'Cinzel',serif;font-size:14px;font-weight:800;text-align:center;padding:5px 0;border-radius:7px;color:#fff}
+.cell{position:relative;aspect-ratio:1/1;background:#fff;border:1.5px solid #e2cfa9;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;cursor:pointer;user-select:none}
+.cell.called-hint{box-shadow:inset 0 0 0 2px rgba(212,163,83,.55)}
+.cell.daubed{background:#fff1f2;border-color:#be123c;color:#881337}
+.cell.daubed::after{content:"";position:absolute;inset:4px;border-radius:50%;background:radial-gradient(circle at 32% 32%,rgba(244,63,94,.42),rgba(190,18,60,.62));border:2px solid rgba(190,18,60,.65);pointer-events:none}
+.cell.free{background:linear-gradient(135deg,#fef3c7,#fde68a);border-color:#d4a353;font-size:10px;color:#78350f}
+.cell.free.daubed::after{background:radial-gradient(circle at 32% 32%,rgba(251,191,36,.35),rgba(217,119,6,.45));border-color:rgba(180,83,9,.65)}
+.cell.wcell{background:linear-gradient(135deg,#fde047,#f59e0b)!important;color:#451a03!important;border-color:#fff!important}
+.shout-wrap{text-align:center}
+.shout{background:linear-gradient(135deg,#f43f5e,#be123c,#881337);color:#fff1f2;border:2px solid #fde68a;padding:15px 38px;border-radius:999px;font-family:'Cinzel',serif;font-size:19px;font-weight:800;letter-spacing:2px;cursor:pointer}
+.shout.glow{background:linear-gradient(135deg,#fef08a,#f59e0b,#b45309);color:#261602;border-color:#fff;box-shadow:0 0 34px rgba(251,191,36,.9)}
+.shake{animation:shake .35s}@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(max-width:640px){.caller{grid-template-columns:1fr}.mnum{font-size:8.5px}.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="wrap">
+  <div class="topbar">
+    <a class="back-btn" href="index.html#games">← Back to Birthday Games</a>
+    <div class="wallet">💰 Chips: <span id="chips">₱5,000</span> <button class="reload-btn" onclick="reloadChips()">+ ₱2k</button></div>
+  </div>
+  <div class="bingo-box">
+    <div class="hdr">
+      <div class="eyebrow">✦ PAPA'S 57TH BIRTHDAY BINGO ✦</div>
+      <h1>🎱 Real Birthday BINGO!</h1>
+      <p>Multiple Cards • Auto-Draw (6s) • Live Voice Caller</p>
+    </div>
+    <div class="settings">
+      <div class="s-item"><label>Cards</label><select class="sel" onchange="changeCards(this.value)"><option value="1">1 Card</option><option value="2" selected>2 Cards</option><option value="3">3 Cards</option><option value="4">4 Cards</option><option value="6">6 Cards</option></select></div>
+      <div class="s-item"><label>Win Pattern</label><select class="sel" onchange="changePattern(this.value)"><option value="line" selected>Classic Line</option><option value="corners">Four Corners</option><option value="x">Letter X</option><option value="blackout">Blackout (Full)</option></select></div>
+      <div class="s-item"><label>Auto Speed</label><select class="sel" onchange="changeSpeed(this.value)"><option value="10000">Super Slow (10s)</option><option value="7500">Slow (7.5s)</option><option value="6000" selected>Normal (6s)</option><option value="4000">Fast (4s)</option></select></div>
+      <div class="s-item"><label>Marking</label><button id="daub-btn" class="tbtn" onclick="toggleDaub()">🖐️ Manual Daub</button></div>
+      <div class="s-item"><label>Voice Caller</label><button id="voice-btn" class="tbtn active" onclick="toggleVoice()">🔊 Voice: ON</button></div>
+      <div class="s-item"><label>Caller Style</label><button id="lang-btn" class="tbtn active" onclick="toggleLang()">🇵🇭 Pinoy Caller</button></div>
+    </div>
+    <div class="caller">
+      <div class="ball-wrap">
+        <div id="cur-ball" class="ball"><div class="ball-in"><span id="b-ltr" class="ball-ltr">READY</span><span id="b-num" class="ball-num">57</span></div></div>
+        <div id="phrase" class="phrase">Press Start Auto-Draw to play!</div>
+      </div>
+      <div class="info">
+        <div class="stats"><span>Balls Called: <strong id="cnt">0</strong> / 75</span><span>Pattern: <strong id="pat-lbl">Classic Line</strong></span></div>
+        <div><div class="rec-lbl">Recent Balls:</div><div id="rec-list" class="rec-list"><span style="font-size:12px;color:#94a3b8;">No balls called yet</span></div></div>
+        <div class="acts">
+          <button id="auto-btn" class="btn btn-pri" onclick="toggleAuto()">▶ Start Auto-Draw</button>
+          <button class="btn btn-sec" onclick="drawNext()">🎱 Next Ball</button>
+          <button class="btn btn-sec" onclick="newCards()">🔀 New Cards</button>
+          <button class="btn btn-sec" onclick="resetGame()">🔄 Reset</button>
+        </div>
+      </div>
+    </div>
+    <div class="mboard">
+      <div class="mhead"><span>📋 1–75 Master Caller Board</span><button id="m-btn" class="tbtn" style="padding:3px 10px;font-size:10.5px;" onclick="toggleMaster()">Hide Board</button></div>
+      <div id="mgrid" class="mgrid"></div>
+    </div>
+    <div id="toast" class="toast"></div>
+    <div id="winner" class="winner hidden"><h4>🏆 BINGO! CONGRATULATIONS, PAPA! 🏆</h4><p id="wdesc"></p><button class="btn btn-pri" onclick="resetGame()">🎉 Play Another Round! 🔄</button></div>
+    <div id="cards" class="cards"></div>
+    <div class="shout-wrap"><button id="shout" class="shout" onclick="claimWin()">📣 SHOUT BINGO! 🎉</button></div>
+  </div>
+</div>
+<script>
+let ctx=null;
+function sfx(f,d=90,t="sine",v=.07){try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume();const o=ctx.createOscillator(),g=ctx.createGain();o.type=t;o.frequency.value=f;const n=ctx.currentTime;g.gain.setValueAtTime(.0001,n);g.gain.linearRampToValueAtTime(v,n+.02);g.gain.exponentialRampToValueAtTime(.0001,n+d/1000);o.connect(g);g.connect(ctx.destination);o.start(n);o.stop(n+d/1000+.04);}catch(e){}}
+function getChips(){try{const v=parseInt(localStorage.getItem("papa_bday_chips"),10);return isNaN(v)?5000:v;}catch(e){return 5000;}}
+function addChips(d){const nv=Math.max(0,getChips()+d);try{localStorage.setItem("papa_bday_chips",String(nv));}catch(e){}document.getElementById("chips").textContent="₱"+nv.toLocaleString();}
+function reloadChips(){addChips(2000);sfx(784,150,"triangle");}
+addChips(0);
+
+const S={cnt:2,pat:"line",spd:6000,autoD:false,voice:true,pinoy:true,run:false,tmr:null,pool:[],called:[],set:new Set(),cards:[],won:false,mVis:true};
+const LTRS=["B","I","N","G","O"],PLBL={line:"Classic Line",corners:"Four Corners",x:"Letter X",blackout:"Blackout (Full)"};
+const ltrOf=n=>n<=15?"B":n<=30?"I":n<=45?"N":n<=60?"G":"O";
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+function genCard(){
+const cols=[];for(let c=0;c<5;c++)cols.push(shuf(Array.from({length:15},(_,k)=>c*15+1+k)).slice(0,5));
+const g=[],m=[];for(let r=0;r<5;r++){const rw=[],mr=[];for(let c=0;c<5;c++){if(r===2&&c===2){rw.push("FREE");mr.push(true);}else{rw.push(cols[c][r]);mr.push(false);}}g.push(rw);m.push(mr);}
+return{g,m,win:[]};
+}
+function resetGame(){
+pauseAuto();S.pool=shuf(Array.from({length:75},(_,i)=>i+1));S.called=[];S.set=new Set();S.won=false;
+S.cards=Array.from({length:S.cnt},genCard);if(S.autoD)autoDaubAll();
+document.getElementById("cur-ball").className="ball";document.getElementById("b-ltr").textContent="READY";document.getElementById("b-num").textContent="57";
+document.getElementById("phrase").textContent="Press Start Auto-Draw to play!";document.getElementById("cnt").textContent="0";
+document.getElementById("rec-list").innerHTML='<span style="font-size:12px;color:#94a3b8;">No balls called yet</span>';
+document.getElementById("winner").classList.add("hidden");document.getElementById("toast").textContent="";
+renderMaster();renderCards();
+}
+function renderMaster(){
+const mg=document.getElementById("mgrid");mg.innerHTML="";
+LTRS.forEach((l,i)=>{
+const rw=document.createElement("div");rw.className="mrow";rw.innerHTML=`<div class="mltr ${l}">${l}</div>`;
+for(let n=i*15+1;n<i*15+16;n++){const d=document.createElement("div");d.className="mnum"+(S.set.has(n)?" called":"");d.id="mn-"+n;d.textContent=n;rw.appendChild(d);}
+mg.appendChild(rw);
+});
+}
+function toggleMaster(){S.mVis=!S.mVis;document.getElementById("mgrid").classList.toggle("hidden",!S.mVis);document.getElementById("m-btn").textContent=S.mVis?"Hide Board":"Show Board";}
+function checkPat(card,req=true){
+const ok=(r,c)=>{const v=card.g[r][c];if(v==="FREE")return true;if(!S.set.has(v))return false;return req?card.m[r][c]:true;};
+if(S.pat==="line"){
+for(let r=0;r<5;r++)if([0,1,2,3,4].every(c=>ok(r,c)))return[0,1,2,3,4].map(c=>`${r}-${c}`);
+for(let c=0;c<5;c++)if([0,1,2,3,4].every(r=>ok(r,c)))return[0,1,2,3,4].map(r=>`${r}-${c}`);
+if([0,1,2,3,4].every(i=>ok(i,i)))return[0,1,2,3,4].map(i=>`${i}-${i}`);
+if([0,1,2,3,4].every(i=>ok(i,4-i)))return[0,1,2,3,4].map(i=>`${i}-${4-i}`);
+return null;
+}
+if(S.pat==="corners"){const cc=[[0,0],[0,4],[4,0],[4,4]];return cc.every(([r,c])=>ok(r,c))?cc.map(([r,c])=>`${r}-${c}`):null;}
+if(S.pat==="x"){const cc=[];for(let i=0;i<5;i++){cc.push([i,i]);if(i!==2)cc.push([i,4-i]);}return cc.every(([r,c])=>ok(r,c))?cc.map(([r,c])=>`${r}-${c}`):null;}
+if(S.pat==="blackout"){const cc=[];for(let r=0;r<5;r++)for(let c=0;c<5;c++){if(!ok(r,c))return null;cc.push(`${r}-${c}`);}return cc;}
+return null;
+}
+function renderCards(){
+const con=document.getElementById("cards");con.innerHTML="";let rdy=false;
+S.cards.forEach((c,ci)=>{
+const wl=checkPat(c,true),ir=Boolean(wl);if(ir)rdy=true;
+const box=document.createElement("div");box.className="cbox"+(S.won&&c.win.length?" win":ir?" ready":"");
+box.innerHTML=`<div class="cbar"><span class="cname">Card #${ci+1}</span><span class="cstatus ${ir?"ready":""}">${S.won&&c.win.length?"🏆 WINNER!":ir?"🔥 BINGO READY!":"Playing"}</span></div><div class="chdrs">${LTRS.map(l=>`<div class="chdr ${l}">${l}</div>`).join("")}</div>`;
+const cw=document.createElement("div");cw.className="ccells";
+for(let r=0;r<5;r++)for(let cl=0;cl<5;cl++){
+const v=c.g[r][cl],fr=v==="FREE",db=c.m[r][cl],ht=!fr&&S.set.has(v),wc=c.win.includes(`${r}-${cl}`);
+const el=document.createElement("div");el.className="cell"+(fr?" free":"")+(db?" daubed":"")+(ht&&!db?" called-hint":"")+(wc?" wcell":"");
+el.textContent=fr?"FREE ★":v;
+el.onclick=()=>{if(S.won)return;if(fr){sfx(660);return;}if(!S.set.has(v)){el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake");toast(`⏳ Hindi pa tinatawag ang ${ltrOf(v)}-${v}, Papa!`);sfx(220);return;}c.m[r][cl]=!c.m[r][cl];sfx(c.m[r][cl]?740:440);toast("");renderCards();};
+cw.appendChild(el);
+}
+box.appendChild(cw);con.appendChild(box);
+});
+document.getElementById("shout").classList.toggle("glow",rdy&&!S.won);
+}
+function toast(m){document.getElementById("toast").textContent=m;}
+function autoDaubAll(){S.cards.forEach(c=>{for(let r=0;r<5;r++)for(let l=0;l<5;l++){const v=c.g[r][l];if(v!=="FREE"&&S.set.has(v))c.m[r][l]=true;}});}
+function drawNext(){
+if(S.won)return;if(!S.pool.length){pauseAuto();toast("🎉 All 75 balls called!");speak("All 75 balls have been called!");return;}
+const n=S.pool.pop(),l=ltrOf(n);S.called.push(n);S.set.add(n);
+const bl=document.getElementById("cur-ball");bl.className=`ball ball-${l}`;void bl.offsetWidth;bl.classList.add("pop");
+document.getElementById("b-ltr").textContent=l;document.getElementById("b-num").textContent=n;
+document.getElementById("phrase").textContent=S.pinoy?`Sa letrang ${l}... ${n}!`:`Under the ${l}... ${n}!`;
+document.getElementById("cnt").textContent=S.called.length;
+const mn=document.getElementById("mn-"+n);if(mn)mn.classList.add("called");
+const rl=document.getElementById("rec-list");rl.innerHTML="";
+S.called.slice(-6).reverse().forEach(rn=>{const rltr=ltrOf(rn),s=document.createElement("span");s.className=`rchip ${rltr}`;s.textContent=`${rltr}-${rn}`;rl.appendChild(s);});
+sfx(587,120);setTimeout(()=>sfx(880,160,"triangle"),70);
+speak(S.pinoy?`Sa letrang ${l}, ${n}!`:`Letter ${l}, ${n}!`);
+if(S.autoD)autoDaubAll();renderCards();
+}
+function toggleAuto(){if(S.won)resetGame();if(S.run)pauseAuto();else startAuto();}
+function startAuto(){if(S.won)return;S.run=true;const b=document.getElementById("auto-btn");b.textContent="⏸ Pause Auto-Draw";b.className="btn btn-run";if(!S.called.length)drawNext();clearInterval(S.tmr);S.tmr=setInterval(drawNext,S.spd);}
+function pauseAuto(){S.run=false;clearInterval(S.tmr);S.tmr=null;const b=document.getElementById("auto-btn");b.textContent="▶ Start Auto-Draw";b.className="btn btn-pri";}
+function changeCards(v){S.cnt=parseInt(v,10)||2;S.won=false;S.cards=Array.from({length:S.cnt},genCard);if(S.autoD)autoDaubAll();document.getElementById("winner").classList.add("hidden");renderCards();toast(`🃏 Playing with ${S.cnt} card(s)!`);}
+function changePattern(v){S.pat=v;document.getElementById("pat-lbl").textContent=PLBL[v];renderCards();toast(`🎯 Pattern: ${PLBL[v]}`);}
+function changeSpeed(v){S.spd=parseInt(v,10)||6000;toast(`⏱️ Speed: ${S.spd/1000} seconds per ball`);if(S.run)startAuto();}
+function toggleDaub(){S.autoD=!S.autoD;const b=document.getElementById("daub-btn");b.classList.toggle("active",S.autoD);b.textContent=S.autoD?"⚡ Auto-Mark: ON":"🖐️ Manual Daub";if(S.autoD){autoDaubAll();renderCards();toast("⚡ Auto-Mark ON!");}else toast("🖐️ Manual Daub ON!");}
+function toggleVoice(){S.voice=!S.voice;const b=document.getElementById("voice-btn");b.classList.toggle("active",S.voice);b.textContent=S.voice?"🔊 Voice: ON":"🔇 Voice: OFF";if(!S.voice){try{speechSynthesis.cancel();}catch(e){}}else speak("Bingo caller voice is now on!");}
+function toggleLang(){S.pinoy=!S.pinoy;document.getElementById("lang-btn").textContent=S.pinoy?"🇵🇭 Pinoy Caller":"🇺🇸 English Caller";speak(S.pinoy?"Sa letrang B, ready na!":"English caller ready!");}
+function newCards(){S.won=false;document.getElementById("winner").classList.add("hidden");S.cards=Array.from({length:S.cnt},genCard);if(S.autoD)autoDaubAll();renderCards();sfx(587);toast("🔀 Fresh cards ready!");}
+function speak(t){if(!S.voice)return;try{if(!("speechSynthesis"in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.88;u.pitch=1.05;u.volume=1;speechSynthesis.speak(u);}catch(e){}}
+function claimWin(){
+if(S.won)return;const wins=[];S.cards.forEach((c,i)=>{const w=checkPat(c,true);if(w){c.win=w;wins.push(i+1);}});
+if(wins.length){
+S.won=true;pauseAuto();renderCards();addChips(400);
+const cl=wins.map(n=>`Card #${n}`).join(" & ");
+document.getElementById("wdesc").textContent=`${cl} won (${PLBL[S.pat]}) in ${S.called.length} balls! (+₱400 Chips!)`;
+document.getElementById("winner").classList.remove("hidden");
+[[523,160,0],[659,160,130],[784,160,260],[1046,500,390]].forEach(([f,d,dl])=>setTimeout(()=>sfx(f,d,"triangle",.11),dl));
+confetti();speak(`BINGO! Congratulations Papa! You won on ${cl}! Happy 57th Birthday!`);toast("🎉 BINGO WINNER! +₱400 Chips!");
+}else{
+const und=S.cards.some(c=>checkPat(c,false));const sb=document.getElementById("shout");sb.classList.remove("shake");void sb.offsetWidth;sb.classList.add("shake");sfx(200);
+if(und){toast("👀 May Bingo ka na sa card mo, Papa! I-tap muna yung mga lumabas na numero!");speak("Almost! Mark your called numbers first, Papa!");}
+else{toast("😅 Not a Bingo yet, Papa!");speak("Not a Bingo yet, Papa!");}
+}
+}
+function confetti(){
+const c=document.getElementById("fx"),cx=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+const cols=["#fce8a6","#d4a353","#fb7185","#38bdf8","#fff"],ps=Array.from({length:120},()=>({x:Math.random()*c.width,y:Math.random()*-c.height*.4,w:Math.random()*10+5,h:Math.random()*6+4,c:cols[Math.floor(Math.random()*cols.length)],vy:Math.random()*4+2.5,vx:Math.random()*2-1,a:Math.random()*360,sp:Math.random()*8-4}));
+(function loop(){cx.clearRect(0,0,c.width,c.height);for(let i=ps.length-1;i>=0;i--){const p=ps[i];p.y+=p.vy;p.x+=p.vx;p.a+=p.sp;if(p.y>c.height+20){ps.splice(i,1);continue;}cx.save();cx.translate(p.x,p.y);cx.rotate(p.a*Math.PI/180);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore();}if(ps.length)requestAnimationFrame(loop);else cx.clearRect(0,0,c.width,c.height);})();
+}
+resetGame();
+</script>
+</body>
+</html>

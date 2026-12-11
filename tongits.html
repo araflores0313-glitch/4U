@@ -1,0 +1,2249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Papa's Tongits Casino 🃏</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  background-color:#1a0836;
+  background-image:
+    radial-gradient(ellipse at 50% 45%, rgba(109,40,217,.32) 0%, rgba(26,8,54,.92) 68%, #0d031d 100%),
+    url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.035' font-size='16' font-family='serif'%3E%3Ctext x='8' y='22'%3E%E2%99%A0%3C/text%3E%3Ctext x='42' y='22'%3E%E2%99%A5%3C/text%3E%3Ctext x='8' y='56'%3E%E2%99%A6%3C/text%3E%3Ctext x='42' y='56'%3E%E2%99%A3%3C/text%3E%3C/g%3E%3C/svg%3E");
+  color:#f8fafc;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  overflow-x:hidden;
+  user-select:none;
+}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:999}
+
+/* --- TOP HUD --- */
+.hud{
+  position:relative;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  padding:8px 14px 4px;
+  z-index:20;
+  gap:8px;
+}
+.hud-left,.hud-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.circle-btn{
+  width:38px;height:38px;border-radius:50%;
+  background:radial-gradient(circle at 30% 30%,#4c1d95,#2e1065);
+  border:2px solid #facc15;
+  color:#fde047;font-size:16px;font-weight:900;
+  display:inline-flex;align-items:center;justify-content:center;
+  text-decoration:none;cursor:pointer;
+  box-shadow:0 4px 10px rgba(0,0,0,.55);
+  transition:transform .12s;
+}
+.circle-btn:hover{transform:scale(1.07)}
+.pot-banner{
+  background:linear-gradient(180deg,#581c87 0%,#3b0764 100%);
+  border:2.5px solid #facc15;
+  border-top:none;
+  border-radius:0 0 22px 22px;
+  padding:5px 22px 7px;
+  margin-top:-8px;
+  display:flex;align-items:center;gap:14px;
+  box-shadow:0 6px 20px rgba(0,0,0,.65),inset 0 -2px 8px rgba(250,204,21,.25);
+}
+.pot-trophies{display:flex;align-items:center;gap:4px;font-size:17px}
+.trophy-off{opacity:.25;filter:grayscale(1)}
+.pot-text{font-family:'Cinzel',serif;font-size:15px;font-weight:800;color:#fef08a;letter-spacing:.6px;text-shadow:0 2px 4px #000}
+.hitpot-tag{
+  background:rgba(239,68,68,.28);border:1px solid #fbbf24;color:#fde68a;
+  font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;
+}
+.stake-wrap{display:flex;align-items:center;gap:4px;background:rgba(15,23,42,.65);border:1px solid rgba(250,204,21,.45);padding:3px 7px;border-radius:999px}
+.stake-btn{
+  border:none;background:transparent;color:#cbd5e1;font-size:11px;font-weight:800;
+  padding:3px 7px;border-radius:999px;cursor:pointer;
+}
+.stake-btn.active{background:linear-gradient(180deg,#fde047,#ca8a04);color:#1e1b4b}
+.reload-pill{
+  background:linear-gradient(180deg,#fde047,#ca8a04);color:#1e1b4b;
+  border:none;border-radius:999px;padding:6px 11px;font-size:11.5px;font-weight:900;cursor:pointer;
+  box-shadow:0 3px 10px rgba(0,0,0,.4);
+}
+
+/* --- CASINO TABLE STAGE --- */
+.stage{
+  position:relative;
+  width:100%;
+  max-width:1000px;
+  margin:4px auto 0;
+  padding:8px 34px 12px;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.oval-table{
+  position:relative;
+  width:100%;
+  min-height:365px;
+  background:radial-gradient(ellipse at 50% 48%,#12a896 0%,#0b7d72 62%,#06524b 100%);
+  border-radius:155px / 120px;
+  border:13px solid #164e63;
+  outline:3px solid #facc15;
+  box-shadow:
+    inset 0 0 0 3px rgba(250,204,21,.45),
+    inset 0 12px 40px rgba(0,0,0,.45),
+    0 20px 55px rgba(0,0,0,.85);
+  padding:22px 58px 40px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+/* Outer wood/leather bottom lip illusion */
+.oval-table::after{
+  content:"";position:absolute;inset:-16px;border-radius:165px / 130px;
+  border-bottom:8px solid #451a03;pointer-events:none;
+}
+
+/* Top & Bottom Meld Zones inside Felt */
+.top-zones{
+  display:grid;
+  grid-template-columns:1fr 180px 1fr;
+  gap:10px;
+  align-items:start;
+  min-height:132px;
+}
+.zone-box{
+  background:rgba(4,47,46,.32);
+  border-radius:14px;
+  padding:8px 10px;
+  min-height:122px;
+  display:flex;
+  flex-wrap:wrap;
+  align-content:flex-start;
+  gap:8px 12px;
+}
+.zone-box.bot-zone{
+  min-height:92px;
+  margin-top:8px;
+  padding:8px 14px;
+  align-items:center;
+}
+.zone-empty{
+  font-size:11px;font-weight:700;color:rgba(204,251,241,.45);
+  margin:auto;text-align:center;
+}
+
+/* Center Stock & Discard Piles */
+.center-arena{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding-top:16px;
+}
+.piles-row{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:16px;
+  background:rgba(4,47,46,.38);
+  padding:10px 16px;
+  border-radius:16px;
+}
+.stock-wrap{position:relative;cursor:pointer}
+.stock-card{
+  width:52px;height:74px;border-radius:7px;
+  background:repeating-linear-gradient(135deg,#6d28d9,#6d28d9 4px,#5b21b6 4px,#5b21b6 8px);
+  border:2px solid #e9d5ff;
+  box-shadow:-2px 2px 0 #3b0764,-4px 4px 0 #ddd6fe,0 6px 14px rgba(0,0,0,.55);
+  position:relative;
+  transition:transform .14s;
+}
+.stock-card.can-act{
+  border-color:#4ade80;
+  box-shadow:0 0 16px rgba(74,222,128,.85),-2px 2px 0 #3b0764,-4px 4px 0 #ddd6fe;
+  animation:bob 1.2s infinite;
+}
+.stock-cnt{
+  position:absolute;bottom:3px;left:4px;
+  background:rgba(15,23,42,.88);color:#4ade80;
+  font-size:11px;font-weight:900;padding:1px 5px;border-radius:5px;border:1px solid #4ade80;
+}
+.disc-stack{position:relative;width:66px;height:76px;display:flex;align-items:center;justify-content:center}
+.disc-prev{
+  position:absolute;left:14px;top:-6px;transform:scale(.9);opacity:.88;pointer-events:none;
+}
+.disc-top{position:relative;z-index:2;left:-4px;top:4px}
+.disc-top.can-take{
+  box-shadow:0 0 18px rgba(74,222,128,.95)!important;
+  border:2px solid #4ade80!important;
+  cursor:pointer;
+  animation:bob 1.1s infinite;
+}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+/* Status Toast inside table */
+.toast-bar{
+  text-align:center;margin:4px auto 0;
+  background:rgba(15,23,42,.78);border:1px solid rgba(250,204,21,.45);
+  color:#fef3c7;font-size:12px;font-weight:700;padding:4px 14px;border-radius:999px;
+  max-width:520px;box-shadow:0 4px 12px rgba(0,0,0,.45);
+}
+.toast-bar.warn{border-color:#fb7185;background:rgba(136,19,55,.82);color:#ffe4e6}
+
+/* --- SEAT AVATARS ON TABLE RAIL --- */
+.seat{
+  position:absolute;
+  z-index:15;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+.seat-left{left:-16px;top:42px}
+.seat-right{right:-16px;top:42px}
+.seat-papa{left:70px;bottom:-32px}
+
+.avatar-wrap{position:relative;display:flex;align-items:center;justify-content:center}
+.avatar-ring{
+  width:66px;height:66px;border-radius:50%;
+  background:#1e1b4b;
+  border:3.5px solid #94a3b8;
+  overflow:hidden;
+  box-shadow:0 6px 16px rgba(0,0,0,.7);
+  transition:all .2s;
+}
+.seat.active-turn .avatar-ring{
+  border-color:#4ade80;
+  box-shadow:0 0 0 4px rgba(74,222,128,.35),0 0 22px rgba(74,222,128,.9);
+}
+.card-cnt-badge{
+  position:absolute;
+  width:24px;height:30px;border-radius:4px;
+  background:linear-gradient(180deg,#7c3aed,#4c1d95);
+  border:1.5px solid #e9d5ff;
+  color:#fff;font-size:13px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 3px 8px rgba(0,0,0,.6);
+}
+.seat-left .card-cnt-badge{right:-12px;bottom:4px}
+.seat-right .card-cnt-badge{left:-12px;bottom:4px}
+.papa-pts-badge{
+  position:absolute;bottom:-4px;
+  background:#15803d;border:1.5px solid #86efac;color:#fff;
+  font-size:11px;font-weight:900;padding:0 6px;border-radius:999px;
+}
+.seat-trophy{
+  position:absolute;font-size:18px;filter:drop-shadow(0 2px 4px #000);
+  animation:bob 1.3s infinite;
+}
+.seat-left .seat-trophy{left:-12px;top:-4px}
+.seat-right .seat-trophy{right:-12px;top:-4px}
+.seat-papa .seat-trophy{right:-22px;top:18px}
+
+.dealer-pin{
+  position:absolute;top:-5px;
+  width:20px;height:20px;border-radius:50%;
+  background:#fde047;color:#1e1b4b;border:1.5px solid #fff;
+  font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 6px rgba(0,0,0,.6);
+}
+.seat-left .dealer-pin{right:-6px}
+.seat-right .dealer-pin{left:-6px}
+.seat-papa .dealer-pin{left:-6px}
+
+.nameplate{
+  margin-top:3px;
+  background:linear-gradient(180deg,#1e293b,#0f172a);
+  border:1.5px solid rgba(250,204,21,.6);
+  border-radius:8px;
+  padding:2px 9px;
+  text-align:center;
+  min-width:86px;
+  box-shadow:0 4px 10px rgba(0,0,0,.65);
+}
+.seat-papa .nameplate{
+  position:absolute;right:68px;top:14px;min-width:94px;
+}
+.np-name{font-size:11px;font-weight:800;color:#fff;line-height:1.2;white-space:nowrap}
+.np-chips{font-size:11px;font-weight:900;color:#fde047;line-height:1.2}
+.seat-status{
+  margin-top:2px;font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:999px;
+}
+.st-sapaw{background:#be123c;color:#ffe4e6}
+.st-sunog{background:#c2410c;color:#ffedd5}
+
+/* --- FANNED TABLE MELDS & CARDS --- */
+.meld-fan{
+  display:inline-flex;
+  align-items:center;
+  cursor:pointer;
+  padding:2px;
+  border-radius:8px;
+  transition:transform .12s,box-shadow .15s;
+}
+.meld-fan:hover{transform:translateY(-2px)}
+.meld-fan.can-sapaw{
+  box-shadow:0 0 0 2.5px #4ade80,0 0 16px rgba(74,222,128,.9);
+  background:rgba(74,222,128,.22);
+  animation:bob 1s infinite;
+}
+.meld-fan.secret-fan{cursor:default;background:rgba(124,58,237,.35);border:1.5px solid #c4b5fd;padding:3px 7px;border-radius:8px}
+
+/* Mini Card (Table Melds & Discard) */
+.mcard{
+  position:relative;
+  width:46px;height:64px;
+  background:linear-gradient(180deg,#ffffff 0%,#f1f5f9 100%);
+  border:1px solid #94a3b8;
+  border-radius:6px;
+  padding:3px 4px;
+  font-weight:900;
+  color:#0f172a;
+  box-shadow:-2px 2px 6px rgba(0,0,0,.38);
+  display:flex;flex-direction:column;justify-content:space-between;
+  flex-shrink:0;
+}
+.meld-fan .mcard + .mcard{margin-left:-24px}
+.mcard.red{color:#dc2626}
+.mcard.sapaw-hi{background:linear-gradient(180deg,#fef9c3,#fde047)}
+.mcard-tl{display:flex;flex-direction:column;align-items:center;width:14px;line-height:.95;font-size:12px}
+.mcard-tl span{font-size:11px;margin-top:1px}
+.mcard-mid{font-size:21px;text-align:center;line-height:1;margin-top:-6px;margin-left:8px}
+
+/* --- FLOATING ACTION BUTTONS ON BOTTOM RAIL --- */
+.action-dock{
+  position:absolute;
+  left:50%;
+  bottom:-20px;
+  transform:translateX(-50%);
+  display:flex;
+  align-items:center;
+  gap:8px;
+  z-index:18;
+  flex-wrap:wrap;
+  justify-content:center;
+  width:max-content;
+  max-width:92%;
+}
+.cbtn{
+  border:2px solid rgba(255,255,255,.75);
+  border-radius:12px;
+  padding:8px 15px;
+  font-size:13.5px;
+  font-weight:900;
+  color:#fff;
+  cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;
+  box-shadow:0 6px 14px rgba(0,0,0,.6),inset 0 2px 3px rgba(255,255,255,.4);
+  text-shadow:0 1px 2px rgba(0,0,0,.5);
+  transition:transform .1s,opacity .15s;
+}
+.cbtn:active:not(:disabled){transform:scale(.95)}
+.cbtn:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(.4)}
+.cbtn-fight{background:linear-gradient(180deg,#eab308,#a16207)}
+.cbtn-bahay{background:linear-gradient(180deg,#22c55e,#15803d)}
+.cbtn-sapaw{background:linear-gradient(180deg,#38bdf8,#0284c7)}
+.cbtn-discard{background:linear-gradient(180deg,#fb7185,#be123c)}
+.cbtn-secret{background:linear-gradient(180deg,#a855f7,#6b21a8)}
+
+/* --- BOTTOM PLAYER HAND --- */
+.hand-dock{
+  position:relative;
+  width:100%;
+  max-width:1000px;
+  margin:28px auto 10px;
+  padding:0 68px 6px;
+  display:flex;
+  justify-content:center;
+  align-items:flex-end;
+  min-height:118px;
+  z-index:20;
+}
+.hand-fan{
+  display:flex;
+  justify-content:center;
+  align-items:flex-end;
+  flex-wrap:nowrap;
+}
+.hcard{
+  position:relative;
+  width:72px;height:104px;
+  background:linear-gradient(180deg,#ffffff 0%,#f1f5f9 100%);
+  border:1.5px solid #94a3b8;
+  border-radius:9px;
+  padding:4px 6px;
+  color:#0f172a;
+  font-weight:900;
+  cursor:pointer;
+  box-shadow:-3px 4px 12px rgba(0,0,0,.55);
+  transition:transform .15s,box-shadow .15s;
+  display:flex;flex-direction:column;justify-content:space-between;
+  flex-shrink:0;
+}
+.hand-fan .hcard + .hcard{margin-left:-12px}
+.hcard:hover{transform:translateY(-8px)}
+.hcard.red{color:#dc2626}
+.hcard.meld-hint{
+  background:linear-gradient(180deg,#fda4af 0%,#fb7185 100%);
+  border-color:#e11d48;
+  color:#fff;
+}
+.hcard.meld-hint.red{color:#881337}
+.hcard.sel{
+  transform:translateY(-24px)!important;
+  border:2.5px solid #fde047;
+  box-shadow:0 14px 24px rgba(250,204,21,.55);
+  z-index:10;
+}
+.hcard.must-meld{border:2.5px solid #4ade80;box-shadow:0 0 16px rgba(74,222,128,.85)}
+.hcard-tl{display:flex;flex-direction:column;align-items:center;width:20px;line-height:.95;font-size:21px}
+.hcard-tl span{font-size:17px;margin-top:2px}
+.hcard-mid{font-size:36px;text-align:right;line-height:1;padding-right:4px}
+.new-pip{
+  position:absolute;top:-8px;right:4px;background:#38bdf8;color:#082f49;
+  font-size:9px;font-weight:900;padding:1px 5px;border-radius:999px;border:1.5px solid #fff;
+}
+
+/* Bottom-right Circular Sort Button */
+.sort-fab{
+  position:absolute;right:16px;bottom:14px;
+  width:48px;height:48px;border-radius:50%;
+  background:radial-gradient(circle at 30% 30%,#fde047,#ca8a04);
+  border:2.5px solid #fef08a;
+  color:#1e1b4b;font-size:22px;font-weight:900;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.65);
+}
+.sort-fab span{font-size:8px;font-weight:900;margin-top:-3px;text-transform:uppercase}
+
+/* --- MODALS --- */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(9,3,22,.82);backdrop-filter:blur(5px);
+  display:flex;align-items:center;justify-content:center;padding:14px;z-index:900;
+}
+.modal{
+  background:linear-gradient(180deg,#2e1065,#170736);
+  border:2.5px solid #facc15;border-radius:20px;
+  max-width:560px;width:100%;padding:20px 18px;
+  box-shadow:0 24px 60px rgba(0,0,0,.9);max-height:90vh;overflow-y:auto;
+}
+.modal h2{font-family:'Cinzel',serif;font-size:20px;color:#fde047;text-align:center;margin-bottom:8px}
+.modal-sub{font-size:13px;color:#e2e8f0;text-align:center;margin-bottom:14px;line-height:1.45}
+.score-row{
+  background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);
+  border-radius:12px;padding:10px 12px;margin-bottom:8px;
+}
+.score-row.win-row{border-color:#fde047;background:rgba(234,179,8,.18)}
+.score-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;margin-bottom:6px;flex-wrap:wrap;gap:6px}
+.score-cards{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.delta-pos{color:#4ade80;font-weight:900}
+.delta-neg{color:#fb7185;font-weight:900}
+.badge{display:inline-flex;align-items:center;font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:999px;margin-left:4px}
+.b-sunog{background:#c2410c;color:#fff}
+.b-fold{background:#475569;color:#e2e8f0}
+.b-hit{background:#dc2626;color:#fff}
+.b-sec{background:#7e22ce;color:#fff}
+.rules-list{font-size:12.5px;color:#e2e8f0;line-height:1.6}
+.rules-list li{margin-bottom:6px;margin-left:16px}
+
+/* Responsive Mobile Tweaks */
+@media(max-width:760px){
+  .stage{padding:6px 14px 10px}
+  .oval-table{border-radius:64px;border-width:9px;padding:44px 16px 38px;min-height:330px}
+  .oval-table::after{border-radius:70px}
+  .top-zones{grid-template-columns:1fr;gap:6px}
+  .center-arena{order:-1;padding-top:0;margin-bottom:4px}
+  .seat-left{left:6px;top:-14px}
+  .seat-right{right:6px;top:-14px}
+  .seat-papa{left:14px;bottom:-30px}
+  .seat-papa .nameplate{position:static;margin-top:2px}
+  .avatar-ring{width:50px;height:50px}
+  .hand-dock{padding:0 58px 6px 8px;margin-top:36px;min-height:94px}
+  .hcard{width:50px;height:74px;padding:3px 4px}
+  .hand-fan .hcard + .hcard{margin-left:-16px}
+  .hcard-tl{font-size:15px}
+  .hcard-tl span{font-size:12px}
+  .hcard-mid{font-size:23px}
+  .cbtn{padding:6px 10px;font-size:11.5px}
+  .pot-banner{padding:4px 12px;gap:8px}
+  .pot-text{font-size:12.5px}
+}
+/* ===== UPGRADE LAYER ===== */
+.stage{perspective:1500px;perspective-origin:50% 0%}
+.oval-table{
+  transform:rotateX(9deg);transform-origin:50% 100%;
+  background:radial-gradient(ellipse at 50% 48%,#10a493 0%,#0b6f6a 58%,#3b0764 135%);
+  border-color:#5b21b6;
+  box-shadow:inset 0 0 0 3px rgba(250,204,21,.55),inset 0 14px 44px rgba(0,0,0,.5),0 12px 0 #3b0764,0 22px 0 #1a0836,0 44px 70px rgba(0,0,0,.9),0 0 70px rgba(168,85,247,.5);
+}
+.oval-table::before{content:"";position:absolute;inset:-6px;border-radius:161px/126px;border:3px dotted #fde047;pointer-events:none;filter:drop-shadow(0 0 4px #facc15)}
+.avatar-ring{border:3px solid #fde047;box-shadow:0 0 0 3px #581c87,0 0 0 5px #facc15,0 6px 14px rgba(0,0,0,.7),inset 0 0 8px rgba(0,0,0,.5);position:relative;overflow:hidden}
+.avatar-ring::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.3),transparent 42%);pointer-events:none}
+.seat.active-turn .avatar-ring{animation:ringPulse 1.1s infinite}
+@keyframes ringPulse{50%{box-shadow:0 0 0 3px #581c87,0 0 0 5px #facc15,0 0 26px 8px rgba(250,204,21,.85)}}
+.fly-card{position:fixed;width:34px;height:48px;border-radius:5px;background:repeating-linear-gradient(135deg,#6d28d9,#6d28d9 3px,#5b21b6 3px,#5b21b6 6px);border:2px solid #e9d5ff;box-shadow:0 4px 10px rgba(0,0,0,.6);z-index:998;pointer-events:none}
+.fly-chip{position:fixed;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle,#fde047 0 38%,#7e22ce 40% 55%,#fde047 57%);border:2px dashed #fff;box-shadow:0 3px 6px rgba(0,0,0,.6);z-index:998;pointer-events:none}
+.float-txt{position:fixed;z-index:998;font:900 24px 'Cinzel',serif;color:#4ade80;text-shadow:0 2px 6px #000;pointer-events:none}
+@keyframes dealIn{from{transform:translateY(-280px) scale(.35) rotate(-25deg);opacity:0}}
+@keyframes popIn{0%{transform:scale(.4) translateY(-30px);opacity:0}60%{transform:scale(1.12)}100%{transform:none;opacity:1}}
+@keyframes sapawFlash{40%{filter:drop-shadow(0 0 12px #facc15) brightness(1.35)}}
+@keyframes discLand{from{opacity:0;transform:scale(1.5) rotate(12deg)}}
+@keyframes potBump{50%{transform:scale(1.18)}}
+.bahay-pop{animation:popIn .5s both}
+.sapaw-pop{animation:sapawFlash .8s}
+.pot-bump{animation:potBump .5s}
+#turnTimer{position:fixed;right:14px;top:62px;z-index:60;display:none;align-items:center;gap:6px;background:linear-gradient(180deg,#581c87,#2e1065);border:2px solid #facc15;border-radius:999px;padding:3px 12px 3px 4px;box-shadow:0 6px 16px rgba(0,0,0,.6)}
+#turnTimer svg{width:38px;height:38px;transform:rotate(-90deg)}
+.tt-bg{fill:none;stroke:rgba(255,255,255,.15);stroke-width:4}
+.tt-arc{fill:none;stroke:#4ade80;stroke-width:4;stroke-linecap:round;stroke-dasharray:119.4;transition:stroke-dashoffset .25s linear,stroke .3s}
+#turnTimer b{position:absolute;left:4px;width:38px;text-align:center;font:900 15px 'Plus Jakarta Sans',sans-serif;color:#fff}
+#turnTimer span{font-size:10.5px;font-weight:800;color:#fde68a;letter-spacing:.5px}
+#turnTimer.low{animation:potBump .5s infinite}
+#turnTimer.low .tt-arc{stroke:#f87171}
+#vpill{position:fixed;left:14px;top:56px;z-index:40;font-size:10px;font-weight:800;color:#e9d5ff;background:rgba(46,16,101,.8);border:1px solid #facc15;border-radius:999px;padding:2px 9px}
+#lobby{position:fixed;inset:0;z-index:950;display:flex;align-items:center;justify-content:center;padding:14px;background:radial-gradient(ellipse at 50% 40%,#5b21b6 0%,#1a0836 70%,#0d031d 100%);overflow-y:auto}
+.lb-card{max-width:560px;width:100%;text-align:center;border:3px solid #facc15;border-radius:26px;padding:22px 18px;background:linear-gradient(180deg,rgba(76,29,149,.85),rgba(23,7,54,.95));box-shadow:0 0 60px rgba(250,204,21,.25),0 24px 60px rgba(0,0,0,.9)}
+.lb-title{font-family:'Cinzel',serif;font-weight:800;font-size:30px;line-height:1.1;color:#fde047;text-shadow:0 3px 8px #000,0 0 22px rgba(250,204,21,.5)}
+.lb-suits{letter-spacing:10px;color:#e9d5ff;margin:6px 0 14px}
+.lb-seats{display:flex;gap:10px;justify-content:center;margin-bottom:14px}
+.lb-seat{flex:1;background:rgba(0,0,0,.35);border:1.5px solid rgba(250,204,21,.5);border-radius:16px;padding:10px 6px}
+.lb-seat .avatar-ring{width:64px;height:64px;margin:0 auto 6px;border-radius:50%}
+.lb-seat b{display:block;font-size:13px}.lb-seat small{font-size:11px;color:#fde68a}
+.lb-lbl{font-size:12px;font-weight:800;color:#e9d5ff;margin-bottom:6px}
+.lb-play{margin:16px 0 8px;width:100%;border:none;border-radius:999px;padding:13px;font:900 17px 'Plus Jakarta Sans',sans-serif;color:#1e1b4b;background:linear-gradient(180deg,#fde047,#ca8a04);cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.6)}
+.lb-note{font-size:11.5px;color:#c4b5fd}
+@media(max-width:760px){.oval-table::before{border-radius:70px}#turnTimer{top:auto;bottom:134px;right:8px}.lb-title{font-size:24px}}
+/* ===== CASINO REALISM v2 ===== */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 60% 55% at 50% 38%,rgba(255,236,170,.16),transparent 70%),radial-gradient(ellipse at 50% 120%,rgba(0,0,0,.6),transparent 60%)}
+.hcard,.mcard{background:linear-gradient(160deg,#fff 0%,#f8f5ee 60%,#ece6d6 100%);border-color:#b8ad92}
+.hcard .pips{position:absolute;left:25px;right:7px;top:9px;bottom:9px}
+.hcard .pips i{position:absolute;transform:translate(-50%,-50%);font-style:normal;font-size:17px;line-height:1;font-weight:400}
+.hcard .pips i.dn{transform:translate(-50%,-50%) rotate(180deg)}
+.hcard .pips i.big{font-size:40px}
+.hcard .face{position:absolute;left:26px;right:8px;top:10px;bottom:10px;border:1.5px solid currentColor;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:400;background:linear-gradient(135deg,rgba(250,204,21,.28),rgba(250,204,21,.05) 50%,rgba(250,204,21,.28))}
+.hcard .face em{position:absolute;font-style:normal;font-size:12px;left:3px;top:1px}
+.hcard .face em.b{left:auto;top:auto;right:3px;bottom:1px;transform:rotate(180deg)}
+.hcard-br{position:absolute;right:5px;bottom:4px;transform:rotate(180deg);display:flex;flex-direction:column;align-items:center;font-size:15px;line-height:.95}
+.hcard.meld-hint .face,.hcard.meld-hint .pips{filter:saturate(.8)}
+.stock-card,.fly-card{background:radial-gradient(circle at 50% 50%,#7c3aed 0 20%,transparent 21%),repeating-linear-gradient(45deg,#4c1d95 0 4px,#6d28d9 4px 5px),#4c1d95;border:2px solid #fde047;outline:2px solid #4c1d95;outline-offset:-5px}
+.stock-card::after,.fly-card::after{content:"♠";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fde047;font-size:22px;text-shadow:0 1px 3px #000}
+.fly-card::after{font-size:16px}
+.pot-stack{display:flex;gap:7px;justify-content:center;align-items:flex-end;margin-top:6px;height:46px}
+.pot-stack .cs{display:flex;flex-direction:column-reverse;align-items:center}
+.pot-stack .cs i{width:26px;height:9px;border-radius:50%;margin-top:-5px;border:1.5px dashed rgba(255,255,255,.9);box-shadow:0 2px 2px rgba(0,0,0,.55)}
+.cs.g i{background:#eab308}.cs.p i{background:#7e22ce}.cs.r i{background:#dc2626}
+.felt-logo{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);pointer-events:none;text-align:center;font-family:'Cinzel',serif;font-weight:800;color:#fde047;opacity:.13;z-index:0;line-height:1}
+.felt-logo b{display:block;font-size:44px;letter-spacing:8px}.felt-logo span{font-size:15px;letter-spacing:10px}
+.np-lvl{font-size:8.5px;font-weight:800;color:#e9d5ff;letter-spacing:.4px}
+#banner{position:fixed;left:50%;top:40%;z-index:997;pointer-events:none;text-align:center;font-family:'Cinzel',serif;font-weight:800;animation:bannerIn 1.5s both}
+#banner b{display:block;font-size:clamp(34px,9vw,76px);line-height:1;background:linear-gradient(180deg,#fff7ae,#facc15 55%,#b45309);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #3b0764) drop-shadow(0 0 18px rgba(250,204,21,.7))}
+#banner small{display:block;font-size:15px;color:#e9d5ff;text-shadow:0 2px 6px #000;letter-spacing:3px;margin-top:4px}
+#banner.red b{background:linear-gradient(180deg,#fecaca,#ef4444 55%,#7f1d1d);-webkit-background-clip:text;background-clip:text}
+@keyframes bannerIn{0%{transform:translate(-50%,-50%) scale(.3) rotate(-6deg);opacity:0}16%{transform:translate(-50%,-50%) scale(1.18);opacity:1}28%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{transform:translate(-50%,-62%) scale(1.05);opacity:0}}
+.rooms{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+.room{position:relative;text-align:left;cursor:pointer;color:#f8fafc;font:700 12px 'Plus Jakarta Sans',sans-serif;background:linear-gradient(180deg,rgba(124,58,237,.35),rgba(46,16,101,.6));border:2px solid rgba(250,204,21,.4);border-radius:14px;padding:9px 10px}
+.room.sel{border-color:#fde047;box-shadow:0 0 18px rgba(250,204,21,.55)}
+.room.lock{opacity:.45;cursor:not-allowed}
+.room h4{font:800 14px 'Cinzel',serif;color:#fde047}
+.room small{display:block;color:#ddd6fe;font-weight:600;margin-top:2px}
+@media(max-width:760px){.hcard .pips{left:18px;top:6px;bottom:6px}.hcard .pips i{font-size:11px}.hcard .pips i.big{font-size:26px}.hcard .face{left:18px;top:6px;bottom:6px;font-size:24px}.hcard-br{font-size:10px}.felt-logo b{font-size:26px}}
+/* ===== v3: match reference screenshot ===== */
+.stage{perspective:1100px;padding-top:14px}
+.oval-table{
+  transform:rotateX(13deg);border-radius:46px;border:17px solid #2f7a8f;outline:none;min-height:340px;padding:30px 60px 44px;
+  background:radial-gradient(ellipse at 50% 38%,#34bfa9 0%,#1f9d8d 62%,#168275 100%);
+  box-shadow:inset 0 0 0 3px #7fd3e0,inset 0 0 0 6px #1d5566,inset 0 0 34px rgba(0,0,0,.4),0 0 0 5px #6d28d9,0 0 0 8px #3b0764,0 14px 0 8px #6b3410,0 24px 0 8px #3d1d08,0 44px 60px rgba(0,0,0,.85),0 0 70px rgba(168,85,247,.45);
+}
+.oval-table::before,.oval-table::after,.felt-logo,.pot-stack,.np-lvl{display:none!important}
+.zone-box{background:rgba(6,88,80,.5);border-radius:6px;box-shadow:inset 0 0 18px rgba(0,0,0,.18)}
+.piles-row{background:rgba(6,88,80,.65);border-radius:6px;padding:8px 14px}
+.zone-box.bot-zone{width:66%;margin-left:0}
+.zone-empty{color:rgba(204,251,241,.35)}
+.hud-left a.circle-btn{background:linear-gradient(180deg,#fde047,#ca8a04);color:#1e1b4b;border-radius:10px;border-color:#fef08a}
+.avatar-ring{width:72px;height:72px;border:4px solid #d9a24e;box-shadow:0 0 0 3px #7a3e12,0 6px 14px rgba(0,0,0,.7)}
+.seat-papa .avatar-ring{border-color:#4ade80;box-shadow:0 0 0 3px #166534,0 0 16px rgba(74,222,128,.7)}
+.seat-papa{left:12px;bottom:-30px}
+.seat-papa .nameplate{position:static;margin-top:3px}
+.nameplate{background:linear-gradient(180deg,#5a5463,#2a2632);border:1.5px solid #e0b25a;border-radius:7px;min-width:78px}
+.np-name{font-size:10.5px;font-weight:700;color:#f1f5f9}
+.np-chips{font-size:12px;font-weight:900;color:#fde047}
+.card-cnt-badge{width:26px;height:30px;border-radius:5px;background:linear-gradient(180deg,#8b5cf6,#5b21b6);border:2px solid #c4b5fd;font-size:14px}
+.seat-left .card-cnt-badge{right:-26px;bottom:2px}.seat-right .card-cnt-badge{left:-26px;bottom:2px}
+.action-dock .cbtn{border-radius:10px;border:2px solid rgba(255,255,255,.4);padding:7px 16px;font-size:14px;box-shadow:0 4px 0 rgba(0,0,0,.35),0 8px 14px rgba(0,0,0,.45)}
+.action-dock .cbtn-fight{background:linear-gradient(180deg,#9aa3b2,#5d6677)}
+.action-dock .cbtn-sapaw{background:linear-gradient(180deg,#3b9cff,#1d5fd1)}
+.hcard{width:76px;height:108px;border-radius:8px;border:1px solid #c2c8d2;background:linear-gradient(180deg,#fff,#f3f4f6);padding:5px 6px}
+.hcard-tl{font-size:24px;width:22px}.hcard-tl span{font-size:19px;margin-top:1px}
+.hcard-mid{font-size:56px;text-align:right;line-height:.9;padding-right:2px;margin-bottom:-2px}
+.hcard-mid.face{font-size:46px;padding-right:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.mcard-mid.face{font-size:22px}
+.pot-banner{background:linear-gradient(180deg,#6b21a8,#3b0764);border-color:#fde047}
+.sort-fab{background:radial-gradient(circle at 35% 30%,#fde047,#d97706);border:3px solid #fff3b0}
+@media(max-width:760px){.oval-table{border-radius:34px;border-width:11px;padding:46px 14px 40px}.hcard{width:54px;height:80px}.hcard-tl{font-size:16px;width:16px}.hcard-tl span{font-size:13px}.hcard-mid{font-size:34px}.hcard-mid.face{font-size:28px}.zone-box.bot-zone{width:100%}.avatar-ring{width:54px;height:54px}.seat-papa{left:8px}}
+/* ===== v4: Weekly League + Tutorial ===== */
+#sheet{position:relative;z-index:960}
+.lb-links{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.lb-links button{border:1.5px solid #facc15;background:rgba(0,0,0,.35);color:#fde68a;border-radius:999px;padding:6px 13px;font:800 12px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.lg-row{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:7px 10px;margin-bottom:5px;font-size:13px;font-weight:700}
+.lg-row.me{border-color:#fde047;background:rgba(234,179,8,.2)}
+.lg-row b{width:26px;color:#fde047}.lg-row span{flex:1}.lg-row em{font-style:normal;color:#4ade80;font-weight:900}
+.tut-step{font-size:44px;text-align:center;margin:4px 0}
+.tut-dots{text-align:center;color:#a78bfa;letter-spacing:5px;margin:10px 0}
+/* ===== v5: winner wreath, comic labels, string lights ===== */
+body::before{background:
+ radial-gradient(circle at 7% 20%,rgba(250,204,21,.38) 0 11px,transparent 12px),radial-gradient(circle at 93% 28%,rgba(236,72,153,.38) 0 15px,transparent 16px),
+ radial-gradient(circle at 16% 72%,rgba(56,189,248,.32) 0 13px,transparent 14px),radial-gradient(circle at 86% 76%,rgba(250,204,21,.32) 0 10px,transparent 11px),
+ radial-gradient(circle at 50% 5%,rgba(250,204,21,.32) 0 17px,transparent 18px),
+ radial-gradient(ellipse 60% 55% at 50% 38%,rgba(255,236,170,.16),transparent 70%),radial-gradient(ellipse at 50% 120%,rgba(0,0,0,.6),transparent 60%)}
+.bulbs{position:absolute;inset:-17px;border-radius:62px;border:6px dotted #fff1a8;pointer-events:none;filter:drop-shadow(0 0 5px #fbbf24);animation:twinkle 1.6s infinite alternate}
+@keyframes twinkle{from{opacity:.55}to{opacity:1}}
+#banner.fight b,#banner.fold b,#banner.burned b{font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-style:italic;-webkit-text-stroke:5px #3b0764;paint-order:stroke fill;filter:drop-shadow(0 5px 0 rgba(0,0,0,.5))}
+#banner.fight b{background:linear-gradient(180deg,#fff9c4,#facc15 60%,#f59e0b);-webkit-background-clip:text;background-clip:text;transform:rotate(-5deg)}
+#banner.fold b{background:linear-gradient(180deg,#fff,#cbd5e1);-webkit-background-clip:text;background-clip:text}
+#banner.burned b{background:linear-gradient(180deg,#fff,#e2e8f0);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke-color:#1e293b;transform:rotate(3deg)}
+#winner{position:fixed;left:50%;top:44%;z-index:997;pointer-events:none;text-align:center;animation:winIn 2.8s both}
+.wr-wrap{position:relative;width:190px;height:190px;margin:0 auto}
+.wreath{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.wr-av{position:absolute;left:50%;top:50%;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;overflow:hidden;border:4px solid #fde047;background:#1e1b4b;box-shadow:0 0 22px rgba(250,204,21,.8)}
+.ribbon{display:inline-block;margin-top:-26px;position:relative;padding:4px 34px;color:#fff;font:800 16px 'Plus Jakarta Sans',sans-serif;background:linear-gradient(180deg,#ef4444,#991b1b);clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);text-shadow:0 2px 3px rgba(0,0,0,.6)}
+.wr-txt{display:block;margin-top:2px;font:800 clamp(38px,10vw,70px)/1 'Cinzel',serif;background:linear-gradient(180deg,#fff7ae,#facc15 55%,#b45309);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:3px #5b2a03;paint-order:stroke fill;filter:drop-shadow(0 4px 0 #3b0764) drop-shadow(0 0 18px rgba(250,204,21,.7))}
+@keyframes winIn{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}14%{transform:translate(-50%,-50%) scale(1.15);opacity:1}24%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{transform:translate(-50%,-56%) scale(1.04);opacity:0}}
+@media(max-width:760px){.bulbs{border-radius:44px;inset:-12px}}
+/* ===== v6: melds + discards beside each player ===== */
+.disc-row{display:none}
+@media(min-width:761px){
+  .top-zones{grid-template-columns:1fr}
+  .top-zones>.zone-box{position:absolute;background:none;box-shadow:none;padding:0;min-height:0;max-width:calc(50% - 200px);gap:6px 10px;z-index:3}
+  .top-zones>.zone-box:first-child{left:96px;top:30px}
+  .top-zones>.zone-box:last-child{right:96px;top:30px;justify-content:flex-end}
+  .zone-box.bot-zone{position:absolute;left:104px;bottom:56px;width:auto;max-width:calc(50% - 40px);margin:0;background:none;box-shadow:none;padding:0;min-height:0;z-index:3}
+  .zone-empty{display:none}
+  .disc-row{display:flex;position:absolute;z-index:2;pointer-events:none}
+  .disc-row .mcard{transform:scale(.72);margin:-9px 0 -9px -24px;opacity:.95}
+  .disc-row .mcard:first-child{margin-left:0}
+  .dr1{left:100px;top:172px}
+  .dr2{right:100px;top:172px;flex-direction:row-reverse}
+  .dr2 .mcard{margin:-9px -24px -9px 0}.dr2 .mcard:first-child{margin-right:0}
+  .dr0{left:112px;bottom:132px}
+}
+/* ===== v7: fixed 960x540 landscape stage laid out like the reference ===== */
+html{background:#0d031d}
+body{display:block;height:100vh;min-height:0;overflow:hidden}
+#game{position:absolute;left:0;top:0;width:960px;height:540px;transform-origin:0 0;overflow:hidden}
+#game .hud{position:absolute;left:0;top:0;width:960px;padding:6px 16px;z-index:30}
+#game .pot-banner{position:absolute;left:50%;top:0;transform:translateX(-50%);margin:0}
+#game .stage{position:absolute;left:0;top:0;width:960px;height:540px;max-width:none;margin:0;padding:0;display:block;perspective:1300px;perspective-origin:50% 0}
+#game .oval-table{position:absolute;left:24px;top:46px;width:912px;height:372px;min-height:0;padding:0;display:block;border-radius:54px;transform:rotateX(11deg);transform-origin:50% 100%}
+#game .top-zones{position:absolute;inset:0;display:block;min-height:0;pointer-events:none}
+#game .center-arena{position:absolute;left:50%;top:92px;transform:translateX(-50%);padding:0;pointer-events:auto}
+#game .top-zones>.zone-box{position:absolute;pointer-events:auto;max-width:230px;background:none;box-shadow:none;padding:0;min-height:0;gap:6px 10px;z-index:3}
+#game .top-zones>.zone-box:first-child{left:139px;top:44px;right:auto}
+#game .top-zones>.zone-box:last-child{right:129px;left:auto;top:44px;justify-content:flex-end}
+#game .zone-box.bot-zone{position:absolute;left:77px;bottom:auto;top:196px;width:auto;max-width:300px;margin:0;background:none;box-shadow:none;padding:0;min-height:0;z-index:3}
+#game .seat-left{left:14px;top:24px}
+#game .seat-right{right:-2px;left:auto;top:24px}
+#game .seat-papa{left:76px;bottom:auto;top:274px}
+#game .seat-papa .nameplate{position:absolute;right:80px;top:38px;margin:0}
+#game .avatar-ring{width:76px;height:76px}
+#game .toast-bar{position:absolute;left:50%;top:198px;transform:translateX(-50%);margin:0;max-width:280px;font-size:11px;padding:3px 10px;z-index:4}
+#game .action-dock{position:absolute;left:50%;top:266px;bottom:auto;transform:translateX(-50%)}
+#game .dr1{left:139px;top:118px}
+#game .dr2{right:129px;left:auto;top:118px}
+#game .dr0{left:77px;bottom:auto;top:146px}
+#game .hand-dock{position:absolute;left:0;top:420px;width:960px;margin:0;padding:0 50px 0 40px;min-height:0;height:120px;align-items:flex-start;max-width:none}
+#game .hcard{width:92px;height:132px;padding:6px 7px}
+#game .hand-fan .hcard+.hcard{margin-left:-32px}
+#game .hcard-tl{font-size:30px;width:26px}#game .hcard-tl span{font-size:23px}
+#game .hcard-mid{font-size:68px}#game .hcard-mid.face{font-size:56px}
+#game .mcard{width:44px;height:62px}
+#game .sort-fab{position:absolute;right:22px;top:62px;bottom:auto}
+#rot{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:80;background:rgba(46,16,101,.92);border:1.5px solid #facc15;color:#fde68a;border-radius:999px;padding:5px 14px;font:800 12px 'Plus Jakarta Sans',sans-serif;display:none}
+#turnTimer{right:10px;top:auto;bottom:10px}
+#game .hcard .hcard-mid.face,#game .mcard .mcard-mid.face{position:static;border:none;background:none;display:block;left:auto;right:auto;top:auto;bottom:auto}
+#turnTimer{top:56px;bottom:auto;right:10px}
+#game #turnTimer{position:absolute;left:200px;top:6px;right:auto;bottom:auto;padding:2px 10px 2px 3px}
+#game #turnTimer span{font-size:9.5px}
+/* ===== v8: music + AI levels ===== */
+#game .stake-wrap{display:none}
+#game #turnTimer{left:652px}
+.lb-music{margin-top:12px;border:1.5px dashed rgba(250,204,21,.5);border-radius:14px;padding:8px 10px;font-size:12px;color:#e9d5ff}
+.lb-music label,.lb-music button{display:inline-block;border:1.5px solid #facc15;background:rgba(0,0,0,.35);color:#fde68a;border-radius:999px;padding:5px 12px;font:800 12px 'Plus Jakarta Sans',sans-serif;cursor:pointer;margin:3px}
+.lb-music small{display:block;color:#c4b5fd;margin-top:3px}
+#nowplay{position:fixed;left:50%;top:54px;transform:translateX(-50%);z-index:996;pointer-events:none;background:rgba(46,16,101,.95);border:1.5px solid #facc15;color:#fde68a;border-radius:999px;padding:5px 16px;font:800 12px 'Plus Jakarta Sans',sans-serif;animation:npIn 3s both}
+@keyframes npIn{0%{opacity:0;transform:translate(-50%,-10px)}10%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+
+<div class="hud" id="hud"></div>
+<div class="stage" id="stage"></div>
+<div class="hand-dock" id="handDock"></div>
+<div id="modalRoot"></div>
+<div id="turnTimer"><svg viewBox="0 0 44 44"><circle class="tt-bg" cx="22" cy="22" r="19"/><circle id="ttArc" class="tt-arc" cx="22" cy="22" r="19"/></svg><b id="ttNum">30</b><span>ORAS MO</span></div>
+<div id="vpill">🎭 Virtual chips lamang</div>
+<div id="lobby"></div>
+
+<script>
+// --- Audio & Wallet ---
+let ctx = null, muted = false;
+function sfx(f, d = 85, t = "sine", v = .06) {
+  if (muted) return;
+  try {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === "suspended") ctx.resume();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = t; o.frequency.value = f;
+    const n = ctx.currentTime;
+    g.gain.setValueAtTime(.0001, n);
+    g.gain.linearRampToValueAtTime(v, n + .018);
+    g.gain.exponentialRampToValueAtTime(.0001, n + d / 1000);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(n); o.stop(n + d / 1000 + .04);
+  } catch (e) {}
+}
+function toggleMute() { muted = !muted; render(); }
+function getChips() {
+  try { const v = parseInt(localStorage.getItem("papa_bday_chips"), 10); return isNaN(v) ? 5000 : v; }
+  catch (e) { return 5000; }
+}
+function setChips(nv) {
+  const clean = Math.max(0, Math.round(nv));
+  try { localStorage.setItem("papa_bday_chips", String(clean)); } catch (e) {}
+}
+function addChips(d) { setChips(getChips() + d); }
+function reloadChips() { addChips(2000); sfx(784, 150, "triangle"); render(); }
+
+// --- SVG Casino Portraits ---
+function avatarSvg(i) {
+  if (i === 1) {
+    // Mama
+    return `<svg viewBox="0 0 64 64" width="100%" height="100%"><rect width="64" height="64" fill="#311042"/><circle cx="32" cy="28" r="20" fill="#3b1d12"/><ellipse cx="32" cy="58" rx="22" ry="16" fill="#be185d"/><circle cx="32" cy="29" r="13" fill="#f5cba7"/><path d="M19 26 Q32 12 45 26 Q42 15 32 14 Q22 15 19 26Z" fill="#2c140c"/><circle cx="27" cy="29" r="1.6" fill="#1e293b"/><circle cx="37" cy="29" r="1.6" fill="#1e293b"/><path d="M28 35 Q32 38 36 35" stroke="#b91c1c" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
+  }
+  if (i === 2) {
+    // Ate Imy
+    return `<svg viewBox="0 0 64 64" width="100%" height="100%"><rect width="64" height="64" fill="#1e1b4b"/><path d="M14 34 Q16 10 32 10 Q48 10 50 34 L50 52 L14 52 Z" fill="#92400e"/><ellipse cx="32" cy="58" rx="22" ry="16" fill="#0284c7"/><circle cx="32" cy="29" r="12.5" fill="#fde2c8"/><path d="M20 24 Q32 14 44 24" stroke="#78350f" stroke-width="5" fill="none"/><circle cx="27" cy="29" r="1.6" fill="#1e293b"/><circle cx="37" cy="29" r="1.6" fill="#1e293b"/><path d="M28 35 Q32 38 36 35" stroke="#dc2626" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
+  }
+  // Papa
+  return `<svg viewBox="0 0 64 64" width="100%" height="100%"><rect width="64" height="64" fill="#064e3b"/><ellipse cx="32" cy="58" rx="23" ry="16" fill="#1d4ed8"/><circle cx="32" cy="29" r="13" fill="#f1c29b"/><path d="M19 25 Q22 12 32 13 Q42 12 45 25 Q39 18 32 19 Q25 18 19 25Z" fill="#1e293b"/><rect x="22" y="26" width="8" height="5" rx="1.5" fill="none" stroke="#1e293b" stroke-width="1.4"/><rect x="34" y="26" width="8" height="5" rx="1.5" fill="none" stroke="#1e293b" stroke-width="1.4"/><line x1="30" y1="28.5" x2="34" y2="28.5" stroke="#1e293b" stroke-width="1.4"/><path d="M27 36 Q32 40 37 36" stroke="#7c2d12" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
+}
+
+// --- Deck & Cards ---
+const SUITS = ["♣", "♠", "♥", "♦"], RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+function newDeck() {
+  const d = [];
+  for (let s = 0; s < 4; s++)
+    for (let r = 0; r < 13; r++)
+      d.push({ id: RANKS[r] + SUITS[s], rank: RANKS[r], rIdx: r, suit: SUITS[s], sIdx: s, red: s >= 2 });
+  for (let i = d.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [d[i], d[j]] = [d[j], d[i]];
+  }
+  return d;
+}
+const cardPt = c => c.rIdx === 0 ? 1 : (c.rIdx >= 9 ? 10 : c.rIdx + 1);
+const pts = h => h.reduce((s, c) => s + cardPt(c), 0);
+
+function miniCardHtml(c, extra = "", attr = "") {
+  return `<div class="mcard ${c.red ? "red" : ""} ${extra}" ${attr}>
+    <div class="mcard-tl">${c.rank}<span>${c.suit}</span></div>
+    <div class="mcard-mid">${c.suit}</div>
+  </div>`;
+}
+
+function handCardHtml(c, extra = "", attr = "", isNew = false) {
+  return `<div class="hcard ${c.red ? "red" : ""} ${extra}" ${attr}>
+    ${isNew ? '<span class="new-pip">NEW</span>' : ""}
+    <div class="hcard-tl">${c.rank}<span>${c.suit}</span></div>
+    <div class="hcard-mid">${c.suit}</div>
+  </div>`;
+}
+
+// --- Official Tongits Meld Logic (Aces Low Only) ---
+function valMeld(cards) {
+  if (!cards || cards.length < 3) return null;
+  if (cards.length <= 4 && cards.every(c => c.rIdx === cards[0].rIdx) && new Set(cards.map(c => c.sIdx)).size === cards.length) {
+    return { type: "set", cards: cards.slice().sort((a, b) => a.sIdx - b.sIdx) };
+  }
+  if (cards.every(c => c.sIdx === cards[0].sIdx)) {
+    const s = cards.slice().sort((a, b) => a.rIdx - b.rIdx);
+    for (let i = 1; i < s.length; i++) if (s[i].rIdx !== s[i - 1].rIdx + 1) return null;
+    return { type: "run", cards: s };
+  }
+  return null;
+}
+const isSecretQuad = cards => cards.length === 4 && cards.every(c => c.rIdx === cards[0].rIdx) && new Set(cards.map(c => c.sIdx)).size === 4;
+
+function findMeld(hand, mustId = null) {
+  const byR = {}, byS = {};
+  hand.forEach(c => {
+    (byR[c.rIdx] = byR[c.rIdx] || []).push(c);
+    (byS[c.sIdx] = byS[c.sIdx] || []).push(c);
+  });
+  if (mustId) {
+    const mc = hand.find(c => c.id === mustId);
+    if (!mc) return null;
+    const rg = byR[mc.rIdx] || [];
+    if (rg.length >= 3) return { type: "set", cards: rg.slice(0, Math.min(4, rg.length)) };
+    const sg = (byS[mc.sIdx] || []).slice().sort((a, b) => a.rIdx - b.rIdx);
+    const pos = sg.findIndex(c => c.id === mustId);
+    if (pos !== -1) {
+      let l = pos, r = pos;
+      while (l > 0 && sg[l - 1].rIdx === sg[l].rIdx - 1) l--;
+      while (r < sg.length - 1 && sg[r + 1].rIdx === sg[r].rIdx + 1) r++;
+      if (r - l + 1 >= 3) return { type: "run", cards: sg.slice(l, r + 1) };
+    }
+    return null;
+  }
+  for (const g of Object.values(byR)) {
+    if (g.length >= 3) return { type: "set", cards: g.slice(0, g.length >= 4 ? 4 : 3) };
+  }
+  for (const g of Object.values(byS)) {
+    const s = g.slice().sort((a, b) => a.rIdx - b.rIdx);
+    for (let i = 0; i <= s.length - 3; i++) {
+      if (s[i + 1].rIdx === s[i].rIdx + 1 && s[i + 2].rIdx === s[i].rIdx + 2) {
+        let end = i + 3;
+        while (end < s.length && s[end].rIdx === s[end - 1].rIdx + 1) end++;
+        return { type: "run", cards: s.slice(i, end) };
+      }
+    }
+  }
+  return null;
+}
+
+function getAutoMeldIds(hand) {
+  let rem = hand.slice();
+  const ids = new Set();
+  let m;
+  while ((m = findMeld(rem))) {
+    m.cards.forEach(c => ids.add(c.id));
+    rem = rem.filter(c => !ids.has(c.id));
+  }
+  return ids;
+}
+
+const NEXT = [2, 0, 1], PREV = [1, 2, 0]; // Papa → Ate Imy → Mama → Papa
+const canMeldWith = (hand, card) => card ? findMeld(hand.concat([card]), card.id) !== null : false;
+const hasOpened = i => T.melds.some(m => m.owner === i);
+const hasExposedMeld = i => T.melds.some(m => m.owner === i && !m.secret);
+
+// --- Casino State ---
+const T = {
+  names: ["Papa", "Mama", "Ate Imy"],
+  aiChips: [5000, 5000, 5000],
+  stake: 100,
+  pot: 0,
+  hitpot: 150,
+  hits: [0, 0, 0],
+  dealer: 0,
+  deck: [],
+  disc: [],
+  hands: [[], [], []],
+  melds: [],
+  sel: new Set(),
+  turn: 0,
+  phase: "discard",
+  burned: [false, false, false],
+  fold: [false, false, false],
+  fightCaller: -1,
+  lastDrawer: -1,
+  mustMeldId: null,
+  justDrawnId: null,
+  sortMode: 0, // 0: Melds+Rank, 1: Rank, 2: Suit
+  over: false,
+  msg: "",
+  msgWarn: false,
+  lastResult: null,
+  showRules: false
+};
+
+function setStake(s) {
+  if (!T.over && (T.melds.length > 0 || T.disc.length > 0)) {
+    if (!confirm(`Palitan ang stake sa ₱${s} at mag-deal ng bagong round?`)) return;
+  }
+  T.stake = s;
+  initRound(false);
+}
+
+function applyHandSort() {
+  const h = T.hands[0];
+  if (T.sortMode === 0) {
+    const mIds = getAutoMeldIds(h);
+    h.sort((a, b) => (mIds.has(b.id) ? 1 : 0) - (mIds.has(a.id) ? 1 : 0) || a.rIdx - b.rIdx || a.sIdx - b.sIdx);
+  } else if (T.sortMode === 1) {
+    h.sort((a, b) => a.rIdx - b.rIdx || a.sIdx - b.sIdx);
+  } else {
+    h.sort((a, b) => a.sIdx - b.sIdx || a.rIdx - b.rIdx);
+  }
+}
+
+function cycleSort() {
+  T.sortMode = (T.sortMode + 1) % 3;
+  applyHandSort();
+  sfx(520, 45);
+  render();
+}
+
+function initRound(keepStreak = true) {
+  if (getChips() < T.stake) {
+    T.msg = `Kulang ang chips para sa ₱${T.stake}! I-click ang + ₱2k sa taas.`;
+    T.msgWarn = true;
+    T.over = true;
+    render();
+    return;
+  }
+  for (let i = 1; i <= 2; i++) if (T.aiChips[i] < T.stake * 3) T.aiChips[i] += 3000;
+  if (!keepStreak) { T.hits = [0, 0, 0]; T.dealer = 0; }
+
+  const hitAnte = Math.round(T.stake * 0.5);
+  const buyIn = T.stake + hitAnte;
+  addChips(-Math.min(getChips(), buyIn));
+  T.aiChips[1] = Math.max(0, T.aiChips[1] - buyIn);
+  T.aiChips[2] = Math.max(0, T.aiChips[2] - buyIn);
+
+  T.pot = T.stake * 3;
+  T.hitpot += hitAnte * 3;
+
+  const d = newDeck();
+  T.hands = [[], [], []];
+  let idx = 0;
+  for (let p = 0; p < 3; p++) {
+    const cnt = (p === T.dealer) ? 13 : 12;
+    T.hands[p] = d.slice(idx, idx + cnt);
+    idx += cnt;
+  }
+  T.deck = d.slice(idx);
+  T.disc = [];
+  T.melds = [];
+  T.sel.clear();
+  T.turn = T.dealer;
+  T.phase = "discard";
+  T.burned = [false, false, false];
+  T.fold = [false, false, false];
+  T.fightCaller = -1;
+  T.lastDrawer = -1;
+  T.mustMeldId = null;
+  T.justDrawnId = null;
+  T.over = false;
+  T.lastResult = null;
+  T.msgWarn = false;
+
+  applyHandSort();
+  sfx(520, 90, "triangle");
+
+  if (T.dealer === 0) {
+    T.msg = "Ikaw ang Dealer (13 cards)! Mag-Bahay o mag-Discard ng 1 card.";
+    render();
+  } else {
+    T.msg = `${T.names[T.dealer]} ang Dealer (13 cards) at unang titira...`;
+    render();
+    setTimeout(aiTurn, aiDelay());
+  }
+}
+
+// --- Player Actions ---
+function toggleCard(id) {
+  if (T.over || T.phase === "challenge") return;
+  if (T.sel.has(id)) T.sel.delete(id);
+  else T.sel.add(id);
+  sfx(560, 35);
+  render();
+}
+
+function drawStock() {
+  if (T.turn !== 0 || T.phase !== "draw" || T.over) return;
+  if (!T.deck.length) { resolveDeckEmpty(); return; }
+  const c = T.deck.pop();
+  T.hands[0].push(c);
+  T.lastDrawer = 0;
+  T.justDrawnId = c.id;
+  T.phase = "discard";
+  T.burned[0] = false;
+  T.msgWarn = false;
+  T.msg = `Bumunot ka ng ${c.id}. Mag-Bahay, Sapaw, o Discard ng 1 card.`;
+  sfx(660, 80);
+  render();
+}
+
+function takeDisc() {
+  if (T.turn !== 0 || T.phase !== "draw" || !T.disc.length || T.over) return;
+  const top = T.disc[T.disc.length - 1];
+  if (!canMeldWith(T.hands[0], top)) {
+    T.msg = `Pwede lang kunin ang ${top.id} kung makakabuo agad ng Bahay!`;
+    T.msgWarn = true;
+    sfx(220, 120);
+    render();
+    return;
+  }
+  T.disc.pop();
+  T.hands[0].push(top);
+  T.justDrawnId = top.id;
+  T.mustMeldId = top.id;
+  T.phase = "discard";
+  T.burned[0] = false;
+  T.msgWarn = false;
+  T.msg = `Kinuha mo ang ${top.id}! Ibaba ang Bahay gamit ang ${top.id} bago mag-Discard.`;
+  sfx(740, 95);
+  render();
+}
+
+function dropMeld() {
+  if (T.turn !== 0 || T.phase !== "discard" || T.over) return;
+  const h = T.hands[0];
+  let cs = h.filter(c => T.sel.has(c.id));
+  if (!cs.length) {
+    const auto = findMeld(h, T.mustMeldId);
+    if (auto) cs = auto.cards;
+  }
+  const v = valMeld(cs);
+  if (!v) {
+    T.msg = "Pumili ng 3+ cards na Set (same rank) o Run (same suit, Ace=1)!";
+    T.msgWarn = true;
+    sfx(220, 120);
+    render();
+    return;
+  }
+  if (T.mustMeldId && !v.cards.some(c => c.id === T.mustMeldId)) {
+    T.msg = `Dapat kasama ang kinuhang card (${T.mustMeldId}) sa Bahay!`;
+    T.msgWarn = true;
+    sfx(220, 120);
+    render();
+    return;
+  }
+  const ids = new Set(v.cards.map(c => c.id));
+  T.hands[0] = h.filter(c => !ids.has(c.id));
+  T.melds.push({ owner: 0, secret: false, sapawIds: [], ...v });
+  if (ids.has(T.mustMeldId)) T.mustMeldId = null;
+  T.sel.clear();
+  T.msgWarn = false;
+  sfx(820, 110, "triangle");
+  if (!T.hands[0].length) {
+    endRound(0, "tongits", "🔥 TONGITS! Naubos lahat ng baraha mo!");
+    return;
+  }
+  T.msg = "Nice Bahay! Pwede pang mag-Sapaw o mag-Discard ng 1 card.";
+  render();
+}
+
+function dropSecret() {
+  if (T.turn !== 0 || T.phase !== "discard" || T.over) return;
+  const h = T.hands[0], cs = h.filter(c => T.sel.has(c.id));
+  if (!isSecretQuad(cs)) return;
+  if (T.mustMeldId && cs.some(c => c.id === T.mustMeldId)) {
+    T.msg = "Hindi pwedeng i-Secret ang galing sa Discard!";
+    T.msgWarn = true;
+    render();
+    return;
+  }
+  const ids = new Set(cs.map(c => c.id));
+  T.hands[0] = h.filter(c => !ids.has(c.id));
+  T.melds.push({ owner: 0, secret: true, type: "secret", sapawIds: [], cards: cs.slice() });
+  T.sel.clear();
+  sfx(880, 130, "triangle");
+  if (!T.hands[0].length) {
+    endRound(0, "tongits", "🔥 TONGITS sa Secret 4-of-a-Kind!");
+    return;
+  }
+  T.msg = "🤫 SECRET 4-of-a-Kind naibaba! (+1× Stake Bonus)";
+  render();
+}
+
+function quickSapawBtn() {
+  if (T.turn !== 0 || T.phase !== "discard" || T.over) return;
+  const pk = T.hands[0].filter(c => T.sel.has(c.id));
+  if (!pk.length) {
+    T.msg = "Pumili muna ng card sa kamay para i-Sapaw!";
+    T.msgWarn = true;
+    render();
+    return;
+  }
+  // Prefer opponent melds first
+  const order = T.melds.map((m, i) => ({ m, i })).sort((a, b) => (a.m.owner === 0 ? 1 : 0) - (b.m.owner === 0 ? 1 : 0));
+  for (const { m, i } of order) {
+    if (!m.secret && valMeld(m.cards.concat(pk))) {
+      sapaw(i);
+      return;
+    }
+  }
+  T.msg = "Walang Bahay sa mesa na tugma sa napiling card!";
+  T.msgWarn = true;
+  sfx(220, 120);
+  render();
+}
+
+function sapaw(mi) {
+  if (T.turn !== 0 || T.phase !== "discard" || T.over) return;
+  const m = T.melds[mi];
+  if (!m || m.secret) return;
+  const h = T.hands[0], pk = h.filter(c => T.sel.has(c.id));
+  if (!pk.length) {
+    T.msg = "Pumili muna ng card sa kamay, tapos i-tap ang Bahay!";
+    T.msgWarn = true;
+    render();
+    return;
+  }
+  const mg = valMeld(m.cards.concat(pk));
+  if (!mg) {
+    T.msg = "Hindi pwede i-Sapaw ang napiling baraha diyan!";
+    T.msgWarn = true;
+    sfx(220, 120);
+    render();
+    return;
+  }
+  if (T.mustMeldId && pk.some(c => c.id === T.mustMeldId)) {
+    T.msg = `Ibaba muna bilang bagong Bahay ang kinuhang discard (${T.mustMeldId})!`;
+    T.msgWarn = true;
+    render();
+    return;
+  }
+  const ids = new Set(pk.map(c => c.id));
+  T.hands[0] = h.filter(c => !ids.has(c.id));
+  m.cards = mg.cards;
+  m.sapawIds = (m.sapawIds || []).concat(pk.map(c => c.id));
+  if (m.owner !== 0) T.burned[m.owner] = true;
+  T.sel.clear();
+  T.msgWarn = false;
+  sfx(840, 110, "triangle");
+  if (!T.hands[0].length) {
+    endRound(0, "tongits", "🔥 TONGITS sa Sapaw!");
+    return;
+  }
+  T.msg = m.owner !== 0
+    ? `🔥 SAPAW kay ${T.names[m.owner]}! Blocked ang Fight niya next turn!`
+    : `🔥 Naidugtong sa sarili mong Bahay!`;
+  render();
+}
+
+function discardOne() {
+  if (T.turn !== 0 || T.phase !== "discard" || T.over) return;
+  if (T.mustMeldId) {
+    T.msg = `Ibaba muna ang Bahay gamit ang ${T.mustMeldId} bago mag-Discard!`;
+    T.msgWarn = true;
+    sfx(220, 120);
+    render();
+    return;
+  }
+  const h = T.hands[0], pk = h.filter(c => T.sel.has(c.id));
+  if (pk.length !== 1) {
+    T.msg = "Pumili ng EKSAKTONG 1 baraha na itatapon (Discard)!";
+    T.msgWarn = true;
+    sfx(220, 120);
+    render();
+    return;
+  }
+  const c = pk[0];
+  T.hands[0] = h.filter(x => x.id !== c.id);
+  T.disc.push(c);
+  T.sel.clear();
+  T.justDrawnId = null;
+  T.msgWarn = false;
+  sfx(500, 80);
+  if (!T.hands[0].length) {
+    endRound(0, "tongits", "🔥 TONGITS! Panalo ka, Papa!");
+    return;
+  }
+  nextTurn();
+}
+
+// --- Fight & Challenge ---
+function callFight() {
+  if (T.turn !== 0 || T.phase !== "draw" || T.over) return;
+  if (!hasExposedMeld(0)) {
+    T.msg = "Kailangan may nakabukas na Bahay ka muna bago mag-Fight!";
+    T.msgWarn = true;
+    render();
+    return;
+  }
+  if (T.burned[0]) {
+    T.msg = "Na-Sapaw ka last round — hindi pa pwedeng mag-Fight!";
+    T.msgWarn = true;
+    render();
+    return;
+  }
+  initiateFight(0);
+}
+
+function initiateFight(caller) {
+  T.phase = "challenge";
+  T.fightCaller = caller;
+  T.fold = [false, false, false];
+  sfx(440, 220, "sawtooth", .07);
+
+  for (let i = 1; i <= 2; i++) {
+    if (i === caller) continue;
+    if (!hasOpened(i)) T.fold[i] = true;
+    else {
+      const p = pts(T.hands[i]);
+      T.fold[i] = p > (T.hands[caller].length <= 3 ? 12 : 18) + AI.foldAdj;
+    }
+  }
+
+  if (caller === 0) {
+    const r1 = T.fold[1] ? (!hasOpened(1) ? "Sunog" : "Tiklop") : "LABAN!";
+    const r2 = T.fold[2] ? (!hasOpened(2) ? "Sunog" : "Tiklop") : "LABAN!";
+    T.msg = `⚔️ Nag-FIGHT ka! Mama: ${r1} • Ate Imy: ${r2}`;
+    T.msgWarn = false;
+    render();
+    setTimeout(resolveFightShowdown, 1100);
+  } else {
+    if (!hasOpened(0)) {
+      T.fold[0] = true;
+      T.msg = `⚔️ Nag-FIGHT si ${T.names[caller]}! Wala kang Bahay (SUNOG) — Auto-Fold!`;
+      T.msgWarn = true;
+      render();
+      setTimeout(resolveFightShowdown, 1100);
+    } else {
+      T.msg = `⚔️ Nag-FIGHT si ${T.names[caller]}! LABAN o TIKLOP?`;
+      render();
+    }
+  }
+}
+
+function papaChallengeDecision(doChallenge) {
+  if (T.phase !== "challenge" || T.over) return;
+  T.fold[0] = !doChallenge;
+  sfx(doChallenge ? 760 : 300, 120, "triangle");
+  resolveFightShowdown();
+}
+
+function resolveFightShowdown() {
+  if (T.over) return;
+  const caller = T.fightCaller;
+  const active = [0, 1, 2].filter(i => !T.fold[i]);
+  if (active.length === 1) {
+    endRound(caller, "fight_fold", `⚔️ Panalo si ${T.names[caller]}! Nag-tiklop lahat ng kalaban.`);
+    return;
+  }
+  const order = [caller, NEXT[caller], NEXT[NEXT[caller]]];
+  const challengersLast = [order[2], order[1], order[0]].filter(i => !T.fold[i]);
+  let minP = Infinity, winner = caller;
+  for (const i of challengersLast) {
+    const p = pts(T.hands[i]);
+    if (p < minP) { minP = p; winner = i; }
+  }
+  endRound(winner, "fight", `⚔️ FIGHT SHOWDOWN! Panalo si ${T.names[winner]} (${minP} pts)!`);
+}
+
+function resolveDeckEmpty() {
+  const eligible = [0, 1, 2].filter(i => hasOpened(i));
+  const pool = eligible.length ? eligible : [0, 1, 2];
+  const start = T.lastDrawer >= 0 ? T.lastDrawer : 0;
+  const tieOrder = [start, NEXT[start], NEXT[NEXT[start]]].filter(i => pool.includes(i));
+  let minP = Infinity, winner = tieOrder[0];
+  for (const i of tieOrder) {
+    const p = pts(T.hands[i]);
+    if (p < minP) { minP = p; winner = i; }
+  }
+  endRound(winner, "deck", `🃏 Ubos ang Deck! Panalo si ${T.names[winner]} (${minP} pts)!`);
+}
+
+function endRound(winner, winType, reason) {
+  T.over = true;
+  T.phase = "over";
+  T.mustMeldId = null;
+  T.justDrawnId = null;
+
+  const prevHits = T.hits.slice();
+  let wonHitpot = false, hitpotWonAmt = 0;
+  if (prevHits[winner] >= 1) {
+    wonHitpot = true;
+    hitpotWonAmt = T.hitpot;
+    T.hitpot = 0;
+    T.hits = [0, 0, 0];
+  } else {
+    T.hits = [0, 1, 2].map(i => (i === winner ? 1 : 0));
+  }
+
+  const S = T.stake, buyIn = S + Math.round(S * 0.5);
+  const isTongits = winType === "tongits";
+  const extraFrom = [0, 0, 0], sunog = [false, false, false], secrets = [0, 0, 0];
+
+  for (let i = 0; i < 3; i++) {
+    secrets[i] = T.melds.filter(m => m.owner === i && m.secret).length;
+    if (i !== winner) {
+      sunog[i] = !hasOpened(i);
+      if (isTongits) extraFrom[i] += S;
+      if (sunog[i]) extraFrom[i] += S;
+    }
+  }
+  const secretNet = [0, 0, 0];
+  for (let i = 0; i < 3; i++) {
+    if (secrets[i] > 0) {
+      const b = secrets[i] * S;
+      secretNet[i] += b * 2;
+      for (let j = 0; j < 3; j++) if (j !== i) secretNet[j] -= b;
+    }
+  }
+
+  let totalExtraToWinner = 0;
+  const roundNet = [0, 0, 0];
+  for (let i = 0; i < 3; i++) {
+    if (i !== winner) {
+      const owe = extraFrom[i];
+      if (i === 0) {
+        const pay = Math.min(getChips(), owe);
+        addChips(-pay);
+        totalExtraToWinner += pay;
+        roundNet[0] = -buyIn - pay + secretNet[0];
+      } else {
+        const pay = Math.min(T.aiChips[i], owe);
+        T.aiChips[i] -= pay;
+        totalExtraToWinner += pay;
+        roundNet[i] = -buyIn - pay + secretNet[i];
+      }
+    }
+  }
+
+  if (secretNet[0] > 0) addChips(secretNet[0]);
+  else if (secretNet[0] < 0) addChips(-Math.min(getChips(), -secretNet[0]));
+  for (let i = 1; i <= 2; i++) {
+    if (secretNet[i] > 0) T.aiChips[i] += secretNet[i];
+    else if (secretNet[i] < 0) T.aiChips[i] = Math.max(0, T.aiChips[i] + secretNet[i]);
+  }
+
+  const winnerPayout = T.pot + totalExtraToWinner + hitpotWonAmt;
+  if (winner === 0) {
+    addChips(winnerPayout);
+    roundNet[0] = winnerPayout - buyIn + secretNet[0];
+    sfx(880, 280, "triangle", .1);
+    confetti();
+  } else {
+    T.aiChips[winner] += winnerPayout;
+    roundNet[winner] = winnerPayout - buyIn + secretNet[winner];
+    sfx(250, 210, "sawtooth", .06);
+  }
+
+  T.dealer = winner;
+  T.msg = reason + (wonHitpot ? ` 🔥 HITPOT +₱${hitpotWonAmt.toLocaleString()}!` : "");
+  T.msgWarn = winner !== 0;
+  T.lastResult = { winner, winType, reason, wonHitpot, hitpotWonAmt, sunog, secrets, roundNet, pts: T.hands.map(pts) };
+  render();
+}
+
+// --- Turn & AI ---
+function nextTurn() {
+  if (!T.deck.length) { resolveDeckEmpty(); return; }
+  T.turn = NEXT[T.turn];
+  T.phase = "draw";
+  T.mustMeldId = null;
+  render();
+  if (!T.over && T.turn !== 0) setTimeout(aiTurn, aiDelay());
+}
+
+function aiChooseDiscard(hand) {
+  let bestIdx = 0, lowestScore = Infinity;
+  for (let i = 0; i < hand.length; i++) {
+    const c = hand[i];
+    let pairs = 0, adj1 = 0, adj2 = 0;
+    for (let j = 0; j < hand.length; j++) {
+      if (i === j) continue;
+      const o = hand[j];
+      if (o.rIdx === c.rIdx) pairs++;
+      if (o.sIdx === c.sIdx) {
+        const diff = Math.abs(o.rIdx - c.rIdx);
+        if (diff === 1) adj1++;
+        else if (diff === 2) adj2++;
+      }
+    }
+    const score = pairs * 24 + adj1 * 18 + adj2 * 8 - cardPt(c);
+    if (score < lowestScore) { lowestScore = score; bestIdx = i; }
+  }
+  return hand.splice(bestIdx, 1)[0];
+}
+
+function aiTurn() {
+  if (T.over || T.turn === 0) return;
+  const idx = T.turn;
+  let tookDisc = false;
+
+  if (T.phase === "draw") {
+    const myPts = pts(T.hands[idx]);
+    if (hasExposedMeld(idx) && !T.burned[idx] && myPts <= (T.deck.length <= 8 ? 14 : 9) + AI.fightAdj) {
+      initiateFight(idx);
+      return;
+    }
+    if (!T.deck.length) { resolveDeckEmpty(); return; }
+
+    const top = T.disc[T.disc.length - 1];
+    if (top && canMeldWith(T.hands[idx], top) && Math.random() < AI.takeDisc) {
+      T.disc.pop();
+      T.hands[idx].push(top);
+      tookDisc = true;
+      const req = findMeld(T.hands[idx], top.id);
+      if (req) {
+        const ids = new Set(req.cards.map(c => c.id));
+        T.hands[idx] = T.hands[idx].filter(c => !ids.has(c.id));
+        T.melds.push({ owner: idx, secret: false, sapawIds: [], ...req });
+        sfx(720, 80);
+        if (!T.hands[idx].length) {
+          endRound(idx, "tongits", `🔥 TONGITS! Panalo si ${T.names[idx]}!`);
+          return;
+        }
+      }
+    } else {
+      T.hands[idx].push(T.deck.pop());
+      T.lastDrawer = idx;
+    }
+    T.burned[idx] = false;
+    T.phase = "discard";
+  }
+
+  const byR = {};
+  T.hands[idx].forEach(c => (byR[c.rIdx] = byR[c.rIdx] || []).push(c));
+  for (const g of Object.values(byR)) {
+    if (g.length === 4) {
+      const ids = new Set(g.map(c => c.id));
+      T.hands[idx] = T.hands[idx].filter(c => !ids.has(c.id));
+      T.melds.push({ owner: idx, secret: true, type: "secret", sapawIds: [], cards: g });
+      if (!T.hands[idx].length) { endRound(idx, "tongits", `🔥 TONGITS! Panalo si ${T.names[idx]}!`); return; }
+    }
+  }
+
+  let m;
+  while (Math.random() >= AI.missMeld && (m = findMeld(T.hands[idx]))) {
+    const ids = new Set(m.cards.map(c => c.id));
+    T.hands[idx] = T.hands[idx].filter(c => !ids.has(c.id));
+    T.melds.push({ owner: idx, secret: false, sapawIds: [], ...m });
+    sfx(700, 70);
+    if (!T.hands[idx].length) { endRound(idx, "tongits", `🔥 TONGITS! Panalo si ${T.names[idx]}!`); return; }
+  }
+
+  for (let k = T.hands[idx].length - 1; k >= 0; k--) {
+    const c = T.hands[idx][k];
+    const ordered = T.melds.slice().sort((a, b) => (a.owner === idx ? 1 : 0) - (b.owner === idx ? 1 : 0));
+    for (const ml of ordered) {
+      if (ml.secret) continue;
+      const mg = valMeld(ml.cards.concat([c]));
+      if (mg && Math.random() < AI.sapaw) {
+        ml.cards = mg.cards;
+        ml.sapawIds = (ml.sapawIds || []).concat([c.id]);
+        T.hands[idx].splice(k, 1);
+        if (ml.owner !== idx) T.burned[ml.owner] = true;
+        sfx(760, 75);
+        if (!T.hands[idx].length) { endRound(idx, "tongits", `🔥 TONGITS sa Sapaw ni ${T.names[idx]}!`); return; }
+        break;
+      }
+    }
+  }
+
+  const dr = aiChooseDiscard(T.hands[idx]);
+  T.disc.push(dr);
+  sfx(460, 65);
+  if (!T.hands[idx].length) { endRound(idx, "tongits", `🔥 TONGITS! Panalo si ${T.names[idx]}!`); return; }
+
+  T.msgWarn = false;
+  T.msg = `${T.names[idx]} ${tookDisc ? "kumuha ng discard, nag-Bahay at " : ""}nagtapon ng ${dr.id} kay ${T.names[NEXT[idx]]}.`;
+  nextTurn();
+}
+
+// --- Render Casino UI ---
+function renderMeldZone(owner, selCards, mt) {
+  const list = T.melds.map((m, idx) => ({ ...m, idx })).filter(m => m.owner === owner);
+  if (!list.length) {
+    return `<div class="zone-empty">${T.names[owner]} • Wala pang Bahay</div>`;
+  }
+  return list.map(m => {
+    if (m.secret) {
+      const label = owner === 0 ? `🤫 SECRET (${m.cards[0].rank}×4)` : "🤫 SECRET ×4";
+      return `<div data-mi="${m.idx}" class="meld-fan secret-fan"><span style="font-size:11px;font-weight:900;color:#ede9fe">${label}</span></div>`;
+    }
+    const canS = mt && T.phase === "discard" && selCards.length > 0 && valMeld(m.cards.concat(selCards)) !== null;
+    const sapSet = new Set(m.sapawIds || []);
+    return `<div data-mi="${m.idx}" class="meld-fan ${canS ? "can-sapaw" : ""}" onclick="sapaw(${m.idx})" title="Click to Sapaw">
+      ${m.cards.map(c => miniCardHtml(c, sapSet.has(c.id) ? "sapaw-hi" : "")).join("")}
+    </div>`;
+  }).join("");
+}
+
+function render() {
+  const mt = T.turn === 0 && !T.over && T.phase !== "challenge";
+  const td = T.disc[T.disc.length - 1];
+  const prevDisc = T.disc.length >= 2 ? T.disc[T.disc.length - 2] : null;
+  const canTakeTop = mt && T.phase === "draw" && td && canMeldWith(T.hands[0], td);
+  const selCards = T.hands[0].filter(c => T.sel.has(c.id));
+  const selCanMeld = mt && T.phase === "discard" && valMeld(selCards) !== null;
+  const selCanSapaw = mt && T.phase === "discard" && selCards.length > 0 && T.melds.some(m => !m.secret && valMeld(m.cards.concat(selCards)) !== null);
+  const selIsSecret = mt && T.phase === "discard" && isSecretQuad(selCards) && (!T.mustMeldId || !selCards.some(c => c.id === T.mustMeldId));
+  const canFightNow = mt && T.phase === "draw" && hasExposedMeld(0) && !T.burned[0];
+  const anyHit = T.hits.some(h => h === 1);
+  const autoMeldIds = getAutoMeldIds(T.hands[0]);
+  const sortLabels = ["Melds", "Rank", "Suit"];
+
+  // Top HUD
+  document.getElementById("hud").innerHTML = `
+    <div class="hud-left">
+      <a class="circle-btn" href="index.html#games" title="Back to Games">←</a><button class="circle-btn" onclick="openLobby()" title="Lobby">🏛</button>
+      <button class="circle-btn" onclick="openRules()" title="Casino Rules">i</button>
+      <button class="circle-btn" onclick="toggleMute()" title="Toggle Sound">${muted ? "🔇" : "🔊"}</button>
+    </div>
+
+    <div class="pot-banner">
+      <div class="pot-trophies">
+        <span>🏆</span>
+        <span class="${anyHit ? "" : "trophy-off"}">🏆</span>
+      </div>
+      <div class="pot-text">POT : ₱${T.pot.toLocaleString()}</div>
+      <div class="hitpot-tag">🔥 HITPOT: ₱${T.hitpot.toLocaleString()}</div>
+    </div>
+
+    <div class="hud-right">
+      <div class="stake-wrap">
+        ${[50, 100, 250, 500].map(s => `<button class="stake-btn ${T.stake === s ? "active" : ""}" onclick="setStake(${s})">₱${s}</button>`).join("")}
+      </div>
+      <button class="reload-pill" onclick="reloadChips()">+ ₱2k</button>
+    </div>
+  `;
+
+  // Oval Table + Seats + Action Buttons
+  document.getElementById("stage").innerHTML = `
+    <div class="oval-table">
+      <!-- Seat Left: Mama -->
+      <div class="seat seat-left ${T.turn === 1 && !T.over ? "active-turn" : ""}">
+        <div class="avatar-wrap">
+          <div class="avatar-ring">${avatarSvg(1)}</div>
+          <div class="card-cnt-badge">${T.hands[1].length}</div>
+          ${T.dealer === 1 ? '<div class="dealer-pin">D</div>' : ""}
+          ${T.hits[1] === 1 ? '<div class="seat-trophy">🏆</div>' : ""}
+        </div>
+        <div class="nameplate">
+          <div class="np-name">${T.names[1]}</div>
+          <div class="np-chips">🪙 ₱${T.aiChips[1].toLocaleString()}</div>
+        </div>
+        ${T.burned[1] ? '<div class="seat-status st-sapaw">NA-SAPAW</div>' : (!hasOpened(1) ? '<div class="seat-status st-sunog">0 BAHAY</div>' : "")}
+      </div>
+
+      <!-- Seat Right: Ate Imy -->
+      <div class="seat seat-right ${T.turn === 2 && !T.over ? "active-turn" : ""}">
+        <div class="avatar-wrap">
+          <div class="avatar-ring">${avatarSvg(2)}</div>
+          <div class="card-cnt-badge">${T.hands[2].length}</div>
+          ${T.dealer === 2 ? '<div class="dealer-pin">D</div>' : ""}
+          ${T.hits[2] === 1 ? '<div class="seat-trophy">🏆</div>' : ""}
+        </div>
+        <div class="nameplate">
+          <div class="np-name">${T.names[2]}</div>
+          <div class="np-chips">🪙 ₱${T.aiChips[2].toLocaleString()}</div>
+        </div>
+        ${T.burned[2] ? '<div class="seat-status st-sapaw">NA-SAPAW</div>' : (!hasOpened(2) ? '<div class="seat-status st-sunog">0 BAHAY</div>' : "")}
+      </div>
+
+      <!-- Top Meld Zones + Center Piles -->
+      <div class="top-zones">
+        <div class="zone-box">${renderMeldZone(1, selCards, mt)}</div>
+
+        <div class="center-arena">
+          <div class="piles-row">
+            <div class="stock-wrap" onclick="${mt && T.phase === "draw" ? "drawStock()" : ""}" title="Stock Deck (Bunot)">
+              <div class="stock-card ${mt && T.phase === "draw" && T.deck.length ? "can-act" : ""}">
+                <div class="stock-cnt">${T.deck.length}</div>
+              </div>
+            </div>
+            <div class="disc-stack">
+              
+              ${td ? miniCardHtml(td, `disc-top ${canTakeTop ? "can-take" : ""}`, mt && T.phase === "draw" ? 'onclick="takeDisc()"' : "") : '<div class="mcard" style="opacity:.25"></div>'}
+            </div>
+          </div>
+        </div>
+
+        <div class="zone-box">${renderMeldZone(2, selCards, mt)}</div>
+      </div>
+
+      <div class="toast-bar ${T.msgWarn ? "warn" : ""}">${T.msg}</div>
+
+      <!-- Bottom Zone: Papa's Melds -->
+      <div class="zone-box bot-zone">${renderMeldZone(0, selCards, mt)}</div>
+
+      <!-- Seat Bottom-Left: Papa -->
+      <div class="seat seat-papa ${T.turn === 0 && !T.over ? "active-turn" : ""}">
+        <div class="avatar-wrap">
+          <div class="avatar-ring">${avatarSvg(0)}</div>
+          <div class="papa-pts-badge">${pts(T.hands[0])} pts</div>
+          ${T.dealer === 0 ? '<div class="dealer-pin">D</div>' : ""}
+          ${T.hits[0] === 1 ? '<div class="seat-trophy">🏆</div>' : ""}
+        </div>
+        <div class="nameplate">
+          <div class="np-name">${T.names[0]}</div>
+          <div class="np-chips">🪙 ₱${getChips().toLocaleString()}</div>
+        </div>
+      </div>
+
+      <!-- Floating Action Buttons -->
+      <div class="action-dock">
+        <button class="cbtn cbtn-fight" onclick="callFight()" ${!canFightNow ? "disabled" : ""}>⚔️ Fight</button>
+        <button class="cbtn cbtn-bahay" onclick="dropMeld()" ${!(mt && T.phase === "discard") ? "disabled" : ""}>🏠 ${selCanMeld ? `Bahay (${selCards.length})` : "Bahay"}</button>
+        <button class="cbtn cbtn-sapaw" onclick="quickSapawBtn()" ${!selCanSapaw ? "disabled" : ""}>📥 Sapaw</button>
+        ${selIsSecret ? `<button class="cbtn cbtn-secret" onclick="dropSecret()">🤫 Secret</button>` : ""}
+        <button class="cbtn cbtn-discard" onclick="discardOne()" ${!(mt && T.phase === "discard" && !T.mustMeldId) ? "disabled" : ""}>🗑️ Discard</button>
+      </div>
+    </div>
+  `;
+
+  // Bottom Hand + Sort FAB
+  document.getElementById("handDock").innerHTML = `
+    <div class="hand-fan">
+      ${T.hands[0].map(c => {
+        const cls = [
+          autoMeldIds.has(c.id) ? "meld-hint" : "",
+          T.sel.has(c.id) ? "sel" : "",
+          T.mustMeldId === c.id ? "must-meld" : ""
+        ].join(" ");
+        return handCardHtml(c, cls, `onclick="toggleCard('${c.id}')"`, T.justDrawnId === c.id);
+      }).join("")}
+    </div>
+    <button class="sort-fab" onclick="cycleSort()" title="Sort Cards">🔄<span>${sortLabels[T.sortMode]}</span></button>
+  `;
+
+  renderModal();
+}
+
+function renderModal() {
+  const root = document.getElementById("modalRoot");
+
+  if (T.phase === "challenge" && T.fightCaller !== 0 && !T.fold[0] && !T.over) {
+    const caller = T.fightCaller;
+    root.innerHTML = `
+      <div class="modal-bg">
+        <div class="modal">
+          <h2>⚔️ FIGHT! — ${T.names[caller]}</h2>
+          <p class="modal-sub">
+            Hinamon ni <strong>${T.names[caller]}</strong> ang laro! (${T.hands[caller].length} cards left)<br>
+            Natitirang puntos mo: <strong style="color:#fde047;font-size:16px">${pts(T.hands[0])} pts</strong>
+          </p>
+          <div class="score-row" style="margin-bottom:14px">
+            <div class="score-cards">${T.hands[0].map(c => miniCardHtml(c)).join("")}</div>
+          </div>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+            <button class="cbtn cbtn-bahay" onclick="papaChallengeDecision(true)">⚔️ LABAN! (Challenge)</button>
+            <button class="cbtn cbtn-discard" onclick="papaChallengeDecision(false)">🏳️ TIKLOP (Fold)</button>
+          </div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (T.over && T.lastResult) {
+    const r = T.lastResult;
+    root.innerHTML = `
+      <div class="modal-bg">
+        <div class="modal">
+          <h2>${r.winner === 0 ? "🏆 PANALO KA, PAPA!" : `🃏 NANALO SI ${T.names[r.winner].toUpperCase()}`}</h2>
+          <p class="modal-sub">
+            ${r.reason}
+            ${r.wonHitpot ? `<br><strong style="color:#fde047">🔥 HITPOT WON: +₱${r.hitpotWonAmt.toLocaleString()}!</strong>` : ""}
+          </p>
+          ${[0, 1, 2].map(i => {
+            const net = r.roundNet[i];
+            const netStr = (net >= 0 ? "+" : "-") + "₱" + Math.abs(net).toLocaleString();
+            return `
+              <div class="score-row ${i === r.winner ? "win-row" : ""}">
+                <div class="score-top">
+                  <span>
+                    ${i === r.winner ? "👑 " : ""}${T.names[i]}
+                    ${r.sunog[i] ? '<span class="badge b-sunog">SUNOG</span>' : ""}
+                    ${r.secrets[i] ? `<span class="badge b-sec">SECRET ×${r.secrets[i]}</span>` : ""}
+                    ${T.fold[i] ? '<span class="badge b-fold">Fold</span>' : ""}
+                    ${T.hits[i] === 1 ? '<span class="badge b-hit">1 HIT 🏆</span>' : ""}
+                  </span>
+                  <span>
+                    <span style="color:#fde68a;margin-right:8px">${r.pts[i]} pts</span>
+                    <span class="${net >= 0 ? "delta-pos" : "delta-neg"}">${netStr}</span>
+                  </span>
+                </div>
+                <div class="score-cards">
+                  ${T.hands[i].length ? T.hands[i].map(c => miniCardHtml(c)).join("") : '<span style="font-size:12px;color:#4ade80;font-weight:900">🔥 TONGITS! (0 cards)</span>'}
+                </div>
+              </div>
+            `;
+          }).join("")}
+          <div style="text-align:center;font-size:12px;color:#fde68a;margin:10px 0">
+            Next Hitpot: <strong>₱${T.hitpot.toLocaleString()}</strong> • Next Dealer: <strong>${T.names[T.dealer]}</strong>
+          </div>
+          <div style="display:flex;justify-content:center">
+            <button class="cbtn cbtn-fight" onclick="initRound(true)">🃏 Deal Next Hand</button>
+          </div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (T.showRules) {
+    root.innerHTML = `
+      <div class="modal-bg" onclick="if(event.target===this)closeRules()">
+        <div class="modal">
+          <h2>📖 Casino Tongits Rules</h2>
+          <ul class="rules-list">
+            <li><strong>Pink Cards sa Kamay:</strong> Auto-detected Bahay! I-tap at pindutin ang <strong>Bahay</strong> para ibaba.</li>
+            <li><strong>Bunot / Kuha Discard:</strong> I-tap ang purple Stock deck sa gitna para bumunot, o ang umiilaw na Discard card kung makakabuo agad ng Bahay.</li>
+            <li><strong>Sapaw:</strong> Pumili ng card sa kamay at pindutin ang <strong>Sapaw</strong> (o i-tap ang umiilaw na Bahay sa mesa). Blocked ang Fight ng na-Sapaw!</li>
+            <li><strong>Secret (4-of-a-Kind):</strong> Pumili ng 4 na magkaparehong card para lumabas ang <strong>Secret</strong> button (+1× Stake bonus).</li>
+            <li><strong>Fight & Hitpot (🏆🏆):</strong> Mag-Fight bago bumunot kung may Bahay at hindi na-Sapaw. Manalo ng <strong>2 sunod</strong> para makuha ang Hitpot!</li>
+          </ul>
+          <div style="display:flex;justify-content:center;margin-top:14px">
+            <button class="cbtn cbtn-fight" onclick="closeRules()">Got it!</button>
+          </div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+  root.innerHTML = "";
+}
+
+function openRules() { T.showRules = true; renderModal(); }
+function closeRules() { T.showRules = false; renderModal(); }
+
+function confetti() {
+  const c = document.getElementById("fx"), cx = c.getContext("2d");
+  c.width = innerWidth; c.height = innerHeight;
+  const cols = ["#fce8a6", "#d4a353", "#4ade80", "#fb7185", "#38bdf8", "#fff"];
+  const ps = Array.from({ length: 120 }, () => ({
+    x: Math.random() * c.width, y: Math.random() * -c.height * .3,
+    w: 9, h: 6, c: cols[Math.floor(Math.random() * cols.length)],
+    vy: Math.random() * 4 + 2.5, vx: Math.random() * 2.4 - 1.2
+  }));
+  (function loop() {
+    cx.clearRect(0, 0, c.width, c.height);
+    for (let i = ps.length - 1; i >= 0; i--) {
+      const p = ps[i]; p.y += p.vy; p.x += p.vx;
+      if (p.y > c.height) { ps.splice(i, 1); continue; }
+      cx.fillStyle = p.c; cx.fillRect(p.x, p.y, p.w, p.h);
+    }
+    if (ps.length) requestAnimationFrame(loop);
+    else cx.clearRect(0, 0, c.width, c.height);
+  })();
+}
+
+/* ===== UPGRADE LAYER: lobby, timer, animations, sound ===== */
+let ROUND = 0, started = false, lobbyOpen = true, lobbySel = 100;
+const q = s => document.querySelector(s);
+const _initRound = initRound;
+initRound = function (k) { ROUND++; _initRound(k); };
+setStake = function () { openLobby(); };
+
+// ---- Sound ----
+function ac() { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === "suspended") ctx.resume(); return ctx; }
+function noise(dur, f0, f1, v) {
+  if (muted) return;
+  try {
+    const c = ac(), n = c.currentTime, b = c.createBuffer(1, Math.floor(c.sampleRate * dur), c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const s = c.createBufferSource(); s.buffer = b;
+    const f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.setValueAtTime(f0, n); f.frequency.exponentialRampToValueAtTime(f1, n + dur);
+    const g = c.createGain(); g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.0001, n + dur);
+    s.connect(f); f.connect(g); g.connect(c.destination); s.start(n);
+  } catch (e) {}
+}
+const SND = {
+  deal: () => noise(.07, 3000, 1500, .18),
+  swish: () => noise(.16, 1200, 4000, .2),
+  thud: () => { sfx(140, 90, "sine", .12); noise(.05, 900, 500, .1); },
+  bahay: () => [523, 659, 784].forEach((f, i) => setTimeout(() => sfx(f, 160, "triangle", .07), i * 70)),
+  sapaw: () => { noise(.12, 2500, 700, .16); sfx(700, 90, "triangle", .05); },
+  chip: () => { sfx(2200, 60, "triangle", .05); setTimeout(() => sfx(3100, 50, "triangle", .04), 45); },
+  win: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => sfx(f, 260, "triangle", .08), i * 110)),
+  tick: () => sfx(1000, 40, "square", .025)
+};
+let amb = null;
+function startAmbient() {
+  if (amb) return;
+  try {
+    const c = ac(), g = c.createGain(); g.gain.value = 0; g.connect(c.destination);
+    const len = c.sampleRate * 4, b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
+    let last = 0; for (let i = 0; i < len; i++) { last = (last + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; }
+    const s = c.createBufferSource(); s.buffer = b; s.loop = true;
+    const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 700;
+    s.connect(f); f.connect(g); s.start();
+    [220, 277.18, 329.63].forEach((hz, i) => {
+      const o = c.createOscillator(), og = c.createGain(); o.frequency.value = hz; og.gain.value = .012; o.connect(og); og.connect(g); o.start();
+      const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = .1 + i * .05; lg.gain.value = .006; l.connect(lg); lg.connect(og.gain); l.start();
+    });
+    amb = { g, t: setInterval(() => { if (!muted && Math.random() < .6) SND.chip(); }, 3800) };
+    syncAmbient();
+  } catch (e) {}
+}
+function syncAmbient() { if (amb && ctx) amb.g.gain.setTargetAtTime(muted ? 0 : .35, ctx.currentTime, .3); }
+const _tm = toggleMute; toggleMute = function () { _tm(); syncAmbient(); };
+
+// ---- Flying cards / chips ----
+const seatEl = i => q([".seat-papa", ".seat-left", ".seat-right"][i] + " .avatar-ring");
+const nameEl = i => q([".seat-papa", ".seat-left", ".seat-right"][i] + " .nameplate");
+function ctr(el) { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+function fly(from, to, o = {}) {
+  if (!from || !to) return;
+  const a = ctr(from), b = ctr(to), e = document.createElement("div");
+  e.className = o.cls || "fly-card"; e.style.left = a.x + "px"; e.style.top = a.y + "px";
+  document.body.appendChild(e);
+  const dur = o.dur || 480, dl = o.delay || 0;
+  const an = e.animate([
+    { transform: "translate(-50%,-50%) scale(.7)", opacity: 0 },
+    { opacity: 1, offset: .15 },
+    { transform: `translate(calc(-50% + ${b.x - a.x}px),calc(-50% + ${b.y - a.y}px)) scale(1) rotate(${(Math.random() * 40 - 20) | 0}deg)`, opacity: 1 }
+  ], { duration: dur, delay: dl, easing: "cubic-bezier(.2,.7,.2,1)", fill: "both" });
+  an.onfinish = () => e.remove();
+  if (o.snd) setTimeout(o.snd, dl + dur * .8);
+}
+function chipFly(from, to, n, d0 = 0) { for (let i = 0; i < n; i++) fly(from, to, { cls: "fly-chip", delay: d0 + i * 70, dur: 540, snd: i % 2 ? null : SND.chip }); }
+function floatText(el, txt, col) {
+  if (!el) return; const p = ctr(el), e = document.createElement("div");
+  e.className = "float-txt"; e.textContent = txt; if (col) e.style.color = col;
+  e.style.left = p.x + "px"; e.style.top = p.y + "px"; document.body.appendChild(e);
+  e.animate([{ transform: "translate(-50%,-50%) scale(.6)", opacity: 0 }, { transform: "translate(-50%,-90px) scale(1.2)", opacity: 1, offset: .3 }, { transform: "translate(-50%,-140px) scale(1)", opacity: 0 }], { duration: 1800, delay: 500, fill: "both" }).onfinish = () => e.remove();
+}
+
+// ---- Render hook: detect what changed and animate it ----
+const P = { round: -1, deck: 0, disc: 0, melds: [], over: false, pot: 0, mine: false };
+const _render = render;
+render = function () { _render(); try { fx(); } catch (e) {} syncTimer(); };
+function fx() {
+  const deck = T.deck.length, disc = T.disc.length, mc = T.melds.map(m => m.cards.length);
+  const stock = q(".stock-card"), pile = q(".disc-stack"), pot = q(".pot-text");
+  if (P.round !== ROUND) {
+    P.round = ROUND; let n = 0;
+    for (let r = 0; r < 6; r++) for (let p = 0; p < 3; p++) fly(stock, seatEl(p), { delay: n++ * 70, dur: 420, snd: SND.deal });
+    document.querySelectorAll(".hcard").forEach((c, i) => { c.style.animation = `dealIn .5s ${i * 55 + 250}ms cubic-bezier(.2,.8,.2,1) backwards`; });
+    [0, 1, 2].forEach(p => chipFly(nameEl(p), pot, 3, 900 + p * 120));
+  } else {
+    if (deck === P.deck - 1) {
+      const who = T.lastDrawer >= 0 ? T.lastDrawer : T.turn;
+      fly(stock, who === 0 ? q(".hand-fan") : seatEl(who), { snd: SND.swish });
+      const np = q(".new-pip"); if (np && np.parentElement) np.parentElement.style.animation = "dealIn .45s .3s backwards";
+    }
+    if (disc === P.disc + 1) {
+      const who = T.over ? T.turn : PREV[T.turn], dl = deck === P.deck - 1 ? 380 : 0;
+      fly(who === 0 ? q(".hand-fan") : seatEl(who), pile, { delay: dl, dur: 420, snd: SND.thud });
+      const top = q(".disc-top"); if (top) top.style.animation = `discLand .3s ${dl + 330}ms backwards`;
+    }
+    if (disc === P.disc - 1) fly(pile, T.turn === 0 ? q(".hand-fan") : seatEl(T.turn), { snd: SND.swish });
+    mc.forEach((n, i) => {
+      const el = q(`[data-mi="${i}"]`); if (!el) return;
+      if (P.melds[i] === undefined) { el.classList.add("bahay-pop"); SND.bahay(); }
+      else if (n > P.melds[i]) { el.classList.add("sapaw-pop"); SND.sapaw(); }
+    });
+  }
+  if (T.over && T.lastResult && !P.over) {
+    const r = T.lastResult, w = r.winner;
+    chipFly(pot, seatEl(w), r.wonHitpot ? 14 : 8, 300);
+    floatText(seatEl(w), "+₱" + Math.max(0, r.roundNet[w]).toLocaleString(), "#4ade80");
+    if (r.wonHitpot) floatText(seatEl(w), "🔥 HITPOT!", "#fde047");
+    if (w === 0) SND.win();
+  }
+  if (pot && P.pot !== T.pot) {
+    const a = P.pot, b = T.pot, t0 = performance.now();
+    pot.classList.add("pot-bump");
+    (function f(t) { const k = Math.min(1, (t - t0) / 600), el = q(".pot-text"); if (el) el.textContent = "POT : " + fmtK(Math.round(a + (b - a) * k)); if (k < 1) requestAnimationFrame(f); })(t0);
+  }
+  P.deck = deck; P.disc = disc; P.melds = mc; P.over = T.over; P.pot = T.pot;
+}
+
+// ---- 30-second turn timer ----
+let TM = { deadline: 0, left: 30 };
+function syncTimer() {
+  const mine = started && !lobbyOpen && T.turn === 0 && !T.over && T.phase !== "challenge";
+  const el = q("#turnTimer"); el.style.display = mine ? "flex" : "none";
+  if (mine && !P.mine) TM.deadline = Date.now() + 30000;
+  P.mine = mine;
+}
+function autoPlay() {
+  TM.deadline = Date.now() + 5000;
+  try {
+    if (T.phase === "draw") drawStock();
+    if (T.turn === 0 && T.phase === "discard" && !T.over) {
+      T.msg = "⏱️ Naubos ang oras! Auto-play ang turn mo."; T.msgWarn = true;
+      if (T.mustMeldId) { T.sel.clear(); dropMeld(); }
+      if (T.turn === 0 && T.phase === "discard" && !T.over && !T.mustMeldId) {
+        const c = aiBest(T.hands[0].slice()); T.sel = new Set([c.id]); discardOne();
+      }
+    }
+  } catch (e) {}
+}
+setInterval(() => {
+  if (!P.mine) return;
+  if (lobbyOpen || T.showRules) { TM.deadline += 250; return; }
+  const left = Math.max(0, Math.ceil((TM.deadline - Date.now()) / 1000)), el = q("#turnTimer");
+  q("#ttNum").textContent = Math.min(30, left);
+  q("#ttArc").style.strokeDashoffset = 119.4 * (1 - Math.min(30, left) / 30);
+  el.classList.toggle("low", left <= 10);
+  if (left !== TM.left) { TM.left = left; if (left > 0 && left <= 5) SND.tick(); }
+  if (left <= 0) autoPlay();
+}, 250);
+
+// ---- Lobby ----
+function renderLobby() {
+  const L = q("#lobby"); L.style.display = lobbyOpen ? "flex" : "none"; if (!lobbyOpen) return;
+  const seats = [[0, "Papa", "Ikaw", getChips()], [1, "Mama", "AI", T.aiChips[1]], [2, "Ate Imy", "AI", T.aiChips[2]]];
+  L.innerHTML = `<div class="lb-card">
+    <div class="lb-title">PAPA'S<br>TONGITS CASINO</div>
+    <div class="lb-suits">♠ ♥ ♦ ♣</div>
+    <div class="lb-seats">${seats.map(s => `<div class="lb-seat"><div class="avatar-ring">${avatarSvg(s[0])}</div><b>${s[1]}</b><small>${s[2]} • 🪙 ₱${s[3].toLocaleString()}</small></div>`).join("")}</div>
+    <div class="lb-lbl">Piliin ang stake</div>
+    <div class="stake-wrap" style="justify-content:center;display:inline-flex">${[50, 100, 250, 500].map(s => `<button class="stake-btn ${lobbySel === s ? "active" : ""}" onclick="lobbyStake(${s})">₱${s}</button>`).join("")}</div>
+    <div style="margin-top:12px;font-size:13px;font-weight:800">🪙 Chips mo: ₱${getChips().toLocaleString()} <button class="reload-pill" onclick="lobbyReload()" style="margin-left:6px">+ ₱2k</button></div>
+    <button class="lb-play" onclick="lobbyPlay()">🎰 ${started ? "BUMALIK SA LARO" : "MAGLARO"}</button>
+    <p class="lb-note">Virtual chips lamang — walang totoong pera, walang cash-in o cash-out.${started ? "<br>Kapag nagpalit ng stake, magsisimula ng bagong round." : ""}</p>
+  </div>`;
+}
+function lobbyStake(s) { lobbySel = s; renderLobby(); }
+function lobbyReload() { addChips(2000); SND.chip(); renderLobby(); }
+function lobbyPlay() {
+  ac(); startAmbient(); lobbyOpen = false; renderLobby();
+  if (!started) { started = true; T.stake = lobbySel; initRound(false); }
+  else if (lobbySel !== T.stake) { T.stake = lobbySel; initRound(false); }
+  else render();
+}
+function openLobby() { lobbyOpen = true; lobbySel = T.stake; renderLobby(); }
+renderLobby();
+
+/* ===== CASINO REALISM v2 ===== */
+const PIPS = {
+  1: [[1, 3]], 2: [[1, 0], [1, 6]], 3: [[1, 0], [1, 3], [1, 6]],
+  4: [[0, 0], [2, 0], [0, 6], [2, 6]], 5: [[0, 0], [2, 0], [1, 3], [0, 6], [2, 6]],
+  6: [[0, 0], [2, 0], [0, 3], [2, 3], [0, 6], [2, 6]],
+  7: [[0, 0], [2, 0], [1, 1.5], [0, 3], [2, 3], [0, 6], [2, 6]],
+  8: [[0, 0], [2, 0], [1, 1.5], [0, 3], [2, 3], [1, 4.5], [0, 6], [2, 6]],
+  9: [[0, 0], [2, 0], [0, 2], [2, 2], [1, 3], [0, 4], [2, 4], [0, 6], [2, 6]],
+  10: [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2], [0, 4], [2, 4], [1, 5], [0, 6], [2, 6]]
+};
+const FACE = { J: "♞\uFE0E", Q: "♛\uFE0E", K: "♚\uFE0E" };
+handCardHtml = function (c, extra = "", attr = "", isNew = false) {
+  const n = c.rIdx + 1;
+  const body = n >= 11
+    ? `<div class="face"><em>${c.suit}</em>${FACE[c.rank]}<em class="b">${c.suit}</em></div>`
+    : `<div class="pips">${PIPS[n].map(([x, y]) => `<i class="${y > 3 ? "dn" : ""} ${n === 1 ? "big" : ""}" style="left:${x * 50}%;top:${y / 6 * 100}%">${c.suit}</i>`).join("")}</div>`;
+  return `<div class="hcard ${c.red ? "red" : ""} ${extra}" ${attr}>
+    ${isNew ? '<span class="new-pip">NEW</span>' : ""}
+    <div class="hcard-tl">${c.rank}<span>${c.suit}</span></div>${body}
+    <div class="hcard-br">${c.rank}<span>${c.suit}</span></div>
+  </div>`;
+};
+
+// ---- Announcer banner + coin rain ----
+function banner(txt, sub, red) {
+  const old = q("#banner"); if (old) old.remove();
+  const e = document.createElement("div"); e.id = "banner"; if (red) e.className = red === true ? "red" : red;
+  e.innerHTML = `<b>${txt}</b>${sub ? `<small>${sub}</small>` : ""}`;
+  document.body.appendChild(e); setTimeout(() => e.remove(), 1600);
+}
+function coinRain() {
+  for (let i = 0; i < 34; i++) {
+    const e = document.createElement("div"); e.className = "fly-chip"; e.style.left = Math.random() * 100 + "vw"; e.style.top = "-30px";
+    document.body.appendChild(e);
+    e.animate([{ transform: "translateY(0) rotateY(0)" }, { transform: `translateY(${innerHeight + 60}px) rotateY(${720 + Math.random() * 360}deg)` }],
+      { duration: 1500 + Math.random() * 1400, delay: Math.random() * 900, easing: "ease-in", fill: "both" }).onfinish = () => e.remove();
+    if (i % 6 === 0) setTimeout(SND.chip, 200 + i * 60);
+  }
+}
+
+// ---- Table decorations + event banners ----
+const P2 = { melds: [], phase: "", over: false };
+const _render2 = render;
+render = function () { _render2(); try { dress(); } catch (e) {} };
+function dress() {
+  const tbl = q(".oval-table");
+  if (tbl) {
+    if (!q(".felt-logo")) tbl.insertAdjacentHTML("afterbegin", '<div class="felt-logo"><b>TONGITS</b><span>♠ ♥ ♦ ♣</span></div>');
+    const arena = q(".center-arena");
+    if (arena) {
+      const n = Math.max(1, Math.min(8, 1 + Math.floor(T.pot / T.stake / 1.5)));
+      arena.insertAdjacentHTML("beforeend", `<div class="pot-stack">${["g", "p", "r"].map((k, j) => `<div class="cs ${k}">${"<i></i>".repeat(Math.max(1, n - j * 2))}</div>`).join("")}</div>`);
+    }
+    [0, 1, 2].forEach(p => {
+      const np = nameEl(p); if (!np) return;
+      const ch = p === 0 ? getChips() : T.aiChips[p];
+      np.insertAdjacentHTML("beforeend", `<div class="np-lvl">Lv ${1 + Math.floor(ch / 1000)}${ch >= 10000 ? " 👑 VIP" : ""}</div>`);
+    });
+  }
+  const mc = T.melds.map(m => m.cards.length);
+  if (T.melds.length > P2.melds.length) {
+    const m = T.melds[T.melds.length - 1];
+    banner(m.secret ? "SECRET!" : "BAHAY!", T.names[m.owner].toUpperCase());
+  } else if (mc.some((n, i) => n > (P2.melds[i] || 0))) banner("SAPAW!", "");
+  if (T.phase === "challenge" && P2.phase !== "challenge") banner("FIGHT!!", T.names[T.fightCaller].toUpperCase(), "fight");
+  if (T.over && T.lastResult && !P2.over) {
+    const r = T.lastResult;
+    setTimeout(() => { winnerShow(r); if (r.winner === 0) coinRain(); }, T.fold.some(Boolean) ? 1700 : 400);
+  }
+  P2.melds = mc; P2.phase = T.phase; P2.over = T.over;
+}
+
+// ---- Room-based lobby ----
+const ROOMS = [
+  { n: "Baguhan", s: 50, min: 500, i: "🥉", ai: "Madali" }, { n: "Regular", s: 100, min: 1000, i: "🥈", ai: "Katamtaman" },
+  { n: "High Roller", s: 250, min: 2500, i: "🥇", ai: "Mahusay" }, { n: "VIP Suite", s: 500, min: 5000, i: "👑", ai: "Eksperto" }
+];
+renderLobby = function () {
+  const L = q("#lobby"); L.style.display = lobbyOpen ? "flex" : "none"; if (!lobbyOpen) return;
+  const seats = [[0, "Papa", "Ikaw", getChips()], [1, "Mama", "AI", T.aiChips[1]], [2, "Ate Imy", "AI", T.aiChips[2]]];
+  L.innerHTML = `<div class="lb-card">
+    <div class="lb-title">PAPA'S<br>TONGITS CASINO</div>
+    <div class="lb-suits">♠ ♥ ♦ ♣</div>
+    <div class="lb-seats">${seats.map(s => `<div class="lb-seat"><div class="avatar-ring">${avatarSvg(s[0])}</div><b>${s[1]}</b><small>${s[2]} • 🪙 ₱${s[3].toLocaleString()}</small></div>`).join("")}</div>
+    <div class="lb-lbl">Pumili ng Mesa</div>
+    <div class="rooms">${ROOMS.map(r => {
+      const lock = getChips() < r.min;
+      return `<button class="room ${lobbySel === r.s ? "sel" : ""} ${lock ? "lock" : ""}" onclick="${lock ? "" : `lobbyStake(${r.s})`}"><h4>${r.i} ${r.n}</h4><small>Stake ₱${r.s} • Buy-in ₱${r.s * 1.5}/round</small><small>🤖 AI: ${r.ai}</small><small>${lock ? "🔒 Kailangan ng ₱" + r.min.toLocaleString() : "Min. chips ₱" + r.min.toLocaleString()}</small></button>`;
+    }).join("")}</div>
+    <div style="margin-top:8px;font-size:13px;font-weight:800">🪙 Chips mo: ₱${getChips().toLocaleString()} <button class="reload-pill" onclick="lobbyReload()" style="margin-left:6px">+ ₱2k</button></div>
+    <button class="lb-play" onclick="lobbyPlay()">🎰 ${started ? "BUMALIK SA LARO" : "UMUPO SA MESA"}</button>
+    <p class="lb-note">Virtual chips lamang — walang totoong pera, walang cash-in o cash-out.${started ? "<br>Kapag nagpalit ng stake, magsisimula ng bagong round." : ""}</p>
+  </div>`;
+};
+renderLobby();
+
+/* ===== v3: reference-style cards + compact numbers ===== */
+function fmtK(n) { return n >= 1e6 ? +(n / 1e6).toFixed(1) + " M" : n >= 1000 ? +(n / 1000).toFixed(n >= 100000 ? 0 : 1) + " K" : String(n); }
+const FACE_ART = { J: "🤺", Q: "👸", K: "🤴" };
+handCardHtml = function (c, extra = "", attr = "", isNew = false) {
+  const face = FACE_ART[c.rank];
+  return `<div class="hcard ${c.red ? "red" : ""} ${extra}" ${attr}>
+    ${isNew ? '<span class="new-pip">NEW</span>' : ""}
+    <div class="hcard-tl">${c.rank}<span>${c.suit}</span></div>
+    <div class="hcard-mid ${face ? "face" : ""}">${face || c.suit}</div>
+  </div>`;
+};
+miniCardHtml = function (c, extra = "", attr = "") {
+  const face = FACE_ART[c.rank];
+  return `<div class="mcard ${c.red ? "red" : ""} ${extra}" ${attr}>
+    <div class="mcard-tl">${c.rank}<span>${c.suit}</span></div>
+    <div class="mcard-mid ${face ? "face" : ""}">${face || c.suit}</div>
+  </div>`;
+};
+const _render3 = render;
+render = function () {
+  _render3();
+  const pt = q(".pot-text"); if (pt && !pt.classList.contains("pot-bump")) pt.textContent = "POT : " + fmtK(T.pot);
+  [0, 1, 2].forEach(p => { const el = nameEl(p); if (!el) return; const c = el.querySelector(".np-chips"); if (c) c.textContent = "🪙 " + fmtK(p === 0 ? getChips() : T.aiChips[p]).replace(" ", ""); });
+};
+
+/* ===== v4: Weekly AI League + Tutorial ===== */
+const RIVALS = ["Kuya Ben", "Tita Cora", "Lolo Ando", "Ate Liza", "Boy Santos", "Nena", "Ramon"];
+function weekInfo() {
+  const d = new Date(), day = (d.getDay() + 6) % 7, mon = new Date(d.getTime() - day * 864e5);
+  return { key: mon.toISOString().slice(0, 10), day };
+}
+function lgLoad() {
+  const w = weekInfo(); let s = null;
+  try { s = JSON.parse(localStorage.getItem("papa_league")); } catch (e) {}
+  if (!s || s.week !== w.key) s = { week: w.key, wins: 0, games: 0 };
+  return s;
+}
+function lgSave(s) { try { localStorage.setItem("papa_league", JSON.stringify(s)); } catch (e) {} }
+function lgTable() {
+  const w = weekInfo(), me = lgLoad();
+  const seed = (i) => { let h = 0; const t = w.key + i; for (let k = 0; k < t.length; k++) h = (h * 31 + t.charCodeAt(k)) % 997; return h / 997; };
+  const rows = RIVALS.map((n, i) => ({ n, w: Math.floor(seed(i) * (5 + w.day * 4)) + w.day }));
+  rows.push({ n: "Papa (ikaw)", w: me.wins, me: true });
+  rows.sort((a, b) => b.w - a.w || (a.me ? -1 : 1));
+  return { rows, me, left: 6 - w.day };
+}
+function sheet(html) { q("#sheet").innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeSheet()"><div class="modal">${html}</div></div>`; }
+function closeSheet() { q("#sheet").innerHTML = ""; }
+function openLeague() {
+  const t = lgTable();
+  sheet(`<h2>🏆 Weekly AI League</h2>
+    <p class="modal-sub">Mag-ipon ng panalo laban sa virtual AI rivals. Nagre-reset kada Lunes (${t.left} araw pa).<br>Wins mo: <strong style="color:#fde047">${t.me.wins}</strong> sa ${t.me.games} laro</p>
+    ${t.rows.map((r, i) => `<div class="lg-row ${r.me ? "me" : ""}"><b>#${i + 1}</b><span>${r.n}</span><em>${r.w} wins</em></div>`).join("")}
+    <div style="text-align:center;margin-top:12px"><button class="cbtn cbtn-fight" onclick="closeSheet()">Isara</button></div>`);
+}
+const TUT = [
+  ["🎯", "Layunin", "Ubusin ang baraha sa kamay (Tongits!), o magkaroon ng pinakamababang puntos kapag nag-Fight o naubos ang deck."],
+  ["🃏", "Bunot", "Sa turn mo, i-tap ang purple deck para bumunot. Pwede ring kunin ang itaas na discard kung makakabuo ka agad ng Bahay."],
+  ["🏠", "Bahay", "Magbaba ng 3+ magkaparehong rank, o 3+ sunod-sunod na may parehong suit (A ang pinakamababa). Kulay-pink ang mga baraha na pwede nang Bahay."],
+  ["📥", "Sapaw", "Pumili ng baraha at pindutin ang Sapaw para idagdag sa Bahay sa mesa. Ang na-Sapaw ay hindi na pwedeng mag-Fight."],
+  ["⚔️", "Fight at Discard", "Bago bumunot, pwede kang mag-Fight kung may nakababang Bahay. Tapusin ang turn sa pag-Discard ng 1 baraha. May 30 segundo ka kada turn!"]
+];
+let tutI = 0;
+function openTutorial(i = 0) {
+  tutI = Math.max(0, Math.min(TUT.length - 1, i)); const s = TUT[tutI];
+  sheet(`<h2>❓ Paano Maglaro</h2><div class="tut-step">${s[0]}</div>
+    <p class="modal-sub"><strong style="color:#fde047">${s[1]}</strong><br>${s[2]}</p>
+    <div class="tut-dots">${TUT.map((_, k) => k === tutI ? "●" : "○").join("")}</div>
+    <div style="display:flex;gap:10px;justify-content:center">
+      ${tutI > 0 ? `<button class="cbtn cbtn-discard" onclick="openTutorial(${tutI - 1})">← Balik</button>` : ""}
+      ${tutI < TUT.length - 1 ? `<button class="cbtn cbtn-bahay" onclick="openTutorial(${tutI + 1})">Susunod →</button>` : `<button class="cbtn cbtn-fight" onclick="closeSheet()">Tara na!</button>`}
+    </div>`);
+}
+const _rl4 = renderLobby;
+renderLobby = function () {
+  _rl4(); if (!lobbyOpen) return;
+  const t = lgTable(), rank = t.rows.findIndex(r => r.me) + 1, pl = q(".lb-play");
+  if (pl) pl.insertAdjacentHTML("beforebegin", `<div class="lb-links"><button onclick="openLeague()">🏆 Weekly League • #${rank} • ${t.me.wins} wins</button><button onclick="openTutorial()">❓ Tutorial</button></div>`);
+};
+const P4 = { over: false };
+const _render4 = render;
+render = function () {
+  _render4();
+  if (T.over && T.lastResult && !P4.over) { const s = lgLoad(); s.games++; if (T.lastResult.winner === 0) s.wins++; lgSave(s); }
+  P4.over = T.over;
+};
+if (!q("#sheet")) document.body.insertAdjacentHTML("beforeend", '<div id="sheet"></div>');
+renderLobby();
+
+/* ===== v5: winner celebration, fold/burned labels, lights ===== */
+function wreathSvg() {
+  let s = '<defs><linearGradient id="lf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde047"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs>';
+  for (const side of [-1, 1]) for (let k = 0; k < 9; k++) {
+    const a = (8 + k * 16) * Math.PI / 180, x = 100 + side * 84 * Math.sin(a), y = 100 + 84 * Math.cos(a);
+    const th = Math.atan2(Math.cos(a), side * Math.sin(a)) * 180 / Math.PI + 90 - side * 28;
+    s += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="15" ry="6.5" fill="url(#lf)" stroke="#78350f" stroke-width="1" transform="rotate(${th.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
+  }
+  return `<svg class="wreath" viewBox="0 0 200 200">${s}</svg>`;
+}
+function winnerShow(r) {
+  const old = q("#winner"); if (old) old.remove();
+  const e = document.createElement("div"); e.id = "winner";
+  e.innerHTML = `<div class="wr-wrap">${wreathSvg()}<div class="wr-av">${avatarSvg(r.winner)}</div></div><div class="ribbon">${T.names[r.winner]}</div><b class="wr-txt">${r.winType === "tongits" ? "TONGITS!" : "PANALO!"}</b>`;
+  document.body.appendChild(e); setTimeout(() => e.remove(), 2900);
+  const burned = r.sunog.map((b, i) => b ? T.names[i] : null).filter(Boolean);
+  if (burned.length) setTimeout(() => banner("BURNED", burned.join(" • ").toUpperCase(), "burned"), 2300);
+}
+const P5 = { fold: [false, false, false] };
+const _render5 = render;
+render = function () {
+  _render5();
+  const tbl = q(".oval-table"); if (tbl && !q(".bulbs")) tbl.insertAdjacentHTML("afterbegin", '<div class="bulbs"></div>');
+  T.fold.forEach((f, i) => { if (f && !P5.fold[i]) banner("FOLD", T.names[i].toUpperCase(), "fold"); });
+  P5.fold = T.fold.slice();
+};
+
+/* ===== v6: per-player discard trail beside each seat ===== */
+const DL = [[], [], []]; let DLround = -1, DLprev = [];
+function trackDisc() {
+  if (DLround !== ROUND) { DLround = ROUND; DL[0] = []; DL[1] = []; DL[2] = []; DLprev = []; }
+  const cur = T.disc.map(c => c.id), who = T.over ? T.turn : PREV[T.turn];
+  const added = cur.filter(id => !DLprev.includes(id));
+  [0, 1, 2].forEach(i => { DL[i] = DL[i].filter(id => cur.includes(id)); });
+  added.forEach(id => DL[who].push(id));
+  DLprev = cur;
+}
+function dressDisc() {
+  const t = q(".oval-table"); if (!t) return;
+  [0, 1, 2].forEach(p => {
+    const cards = DL[p].slice(-5).map(id => T.disc.find(c => c.id === id)).filter(Boolean);
+    if (cards.length) t.insertAdjacentHTML("beforeend", `<div class="disc-row dr${p}">${cards.map(c => miniCardHtml(c)).join("")}</div>`);
+  });
+}
+const _render6 = render;
+render = function () { _render6(); };
+
+/* ===== v7: scale the fixed landscape stage to fit any screen ===== */
+(function () {
+  const g = document.createElement("div"); g.id = "game";
+  ["hud", "stage", "handDock", "turnTimer"].forEach(id => g.appendChild(document.getElementById(id)));
+  document.body.insertBefore(g, document.getElementById("modalRoot"));
+  document.body.insertAdjacentHTML("beforeend", '<div id="rot" onclick="this.remove()">📱 I-landscape ang phone para mas malaki • tap para itago</div>');
+  function fit() {
+    const s = Math.min(innerWidth / 960, innerHeight / 540);
+    g.style.transform = `scale(${s})`;
+    g.style.left = (innerWidth - 960 * s) / 2 + "px"; g.style.top = (innerHeight - 540 * s) / 2 + "px";
+    const r = document.getElementById("rot"); if (r) r.style.display = innerHeight > innerWidth ? "block" : "none";
+  }
+  addEventListener("resize", fit); fit();
+})();
+
+/* ===== v8: AI levels per table + slower AI ===== */
+const AI_LV = [
+  { think: [4200, 6500], sloppy: .45, takeDisc: .55, sapaw: .45, missMeld: .3,  fightAdj: -3, foldAdj: -4, careful: false }, // Baguhan (madali)
+  { think: [3800, 5800], sloppy: .2,  takeDisc: .85, sapaw: .8,  missMeld: .1,  fightAdj: 0,  foldAdj: 0,  careful: false }, // Regular
+  { think: [3400, 5200], sloppy: .05, takeDisc: 1,   sapaw: 1,   missMeld: 0,   fightAdj: 1,  foldAdj: 1,  careful: true },  // High Roller
+  { think: [3000, 4600], sloppy: 0,   takeDisc: 1,   sapaw: 1,   missMeld: 0,   fightAdj: 2,  foldAdj: 2,  careful: true }   // VIP (eksperto)
+];
+const AI = new Proxy({}, { get: (_, k) => AI_LV[Math.max(0, [50, 100, 250, 500].indexOf(T.stake))][k] });
+function aiDelay() {
+  const [a, b] = AI.think, ms = a + Math.random() * (b - a);
+  setTimeout(() => { const tb = q(".toast-bar"); if (tb && T.turn !== 0 && !T.over) tb.textContent = `💭 ${T.names[T.turn]} ay nag-iisip...`; }, 30);
+  return ms;
+}
+const _acd = aiChooseDiscard, aiBest = _acd;
+aiChooseDiscard = function (hand) {
+  if (Math.random() < AI.sloppy) return hand.splice(Math.floor(Math.random() * hand.length), 1)[0];
+  if (AI.careful) {
+    const tmp = hand.slice(), rej = []; let pick = null;
+    while (tmp.length) { const c = _acd(tmp); if (!canMeldWith(T.hands[0], c)) { pick = c; break; } rej.push(c); }
+    if (!pick) pick = rej[0];
+    hand.splice(hand.findIndex(x => x.id === pick.id), 1); return pick;
+  }
+  return _acd(hand);
+};
+
+/* ===== v9: Bing Rodrigo music (YouTube) ===== */
+const YT_LIST = [
+  { id: "ARiGXtsNUoc", name: "Bing Rodrigo" }
+];
+const mus = { list: YT_LIST, cur: -1, player: null, ready: false, want: false, fails: 0 };
+let sfxOn = false; // game sound effects OFF — music lang
+const _sfx8 = sfx; sfx = function (...a) { if (sfxOn) _sfx8(...a); };
+const _noise8 = noise; noise = function (...a) { if (sfxOn) _noise8(...a); };
+startAmbient = function () {};
+function musApplyMute() { if (mus.player && mus.ready) { try { muted ? mus.player.mute() : mus.player.unMute(); } catch (e) {} } }
+toggleMute = function () { muted = !muted; musApplyMute(); render(); };
+function musNote(txt) {
+  const old = q("#nowplay"); if (old) old.remove();
+  document.body.insertAdjacentHTML("beforeend", `<div id="nowplay">${txt}</div>`);
+  setTimeout(() => { const e = q("#nowplay"); if (e) e.remove(); }, 3400);
+}
+function musInit() {
+  if (mus.player) return;
+  document.body.insertAdjacentHTML("beforeend", '<div id="ytbox" style="position:fixed;left:-9999px;top:0;width:240px;z-index:100000;background:#2e1065;border:2px solid #facc15;border-radius:12px;padding:6px;box-shadow:0 6px 20px rgba(0,0,0,.6)"><div id="ytp"></div><div style="display:flex;gap:6px;margin-top:6px"><button onclick="musNext()" style="flex:1;padding:6px;border-radius:999px;border:1.5px solid #facc15;background:#4c1d95;color:#fde68a;font:800 12px sans-serif;cursor:pointer">⏭ Susunod</button><button onclick="musOpenYT()" style="flex:1;padding:6px;border-radius:999px;border:1.5px solid #facc15;background:#4c1d95;color:#fde68a;font:800 12px sans-serif;cursor:pointer">↗ YouTube</button><button onclick="musBox(false)" style="padding:6px 10px;border-radius:999px;border:1.5px solid #facc15;background:#4c1d95;color:#fde68a;font:800 12px sans-serif;cursor:pointer">✕</button></div></div>');
+  mus.player = new YT.Player("ytp", {
+    width: 228, height: 128,
+    playerVars: { autoplay: 0, controls: 0, playsinline: 1, rel: 0, disablekb: 1 },
+    events: {
+      onReady: () => { mus.ready = true; try { mus.player.setVolume(60); } catch (e) {} musApplyMute(); if (mus.want && mus.cur < 0) musNext(); },
+      onStateChange: e => { if (e.data === 0) musNext(); else if (e.data === 1) mus.fails = 0; },
+      onError: () => { if (++mus.fails < mus.list.length) setTimeout(musNext, 400); else { musNote("⚠️ Hindi ma-embed ang YouTube dito. Pindutin ang ↗ YouTube"); musBox(true); } }
+    }
+  });
+}
+function musLoadApi() {
+  if (window.YT && YT.Player) { musInit(); return; }
+  window.onYouTubeIframeAPIReady = musInit;
+  const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; s.onerror = () => {}; document.head.appendChild(s);
+}
+function musBox(show) { const b = q("#ytbox"); if (!b) return; b.style.left = show ? "auto" : "-9999px"; b.style.right = show ? "8px" : "auto"; b.style.bottom = show ? "8px" : "auto"; b.style.top = show ? "auto" : "0"; }
+function musOpenYT() { const v = mus.list[Math.max(0, mus.cur)] || mus.list[0]; window.open("https://www.youtube.com/watch?v=" + v.id, "_blank"); }
+function musCheck() { setTimeout(() => { try { const st = mus.player.getPlayerState(); if (st !== 1 && st !== 3 && mus.fails === 0) { musNote("▶ Pindutin ang play sa music box"); musBox(true); } else if (st === 1) musBox(false); } catch (e) {} }, 3500); }
+function musNext() {
+  mus.want = true;
+  if (!mus.ready) { musLoadApi(); return; }
+  let i = Math.floor(Math.random() * mus.list.length);
+  if (mus.list.length > 1) while (i === mus.cur) i = Math.floor(Math.random() * mus.list.length);
+  mus.cur = i;
+  const start = mus.list.length > 1 ? Math.floor(Math.random() * 1200) : 0; // iba-iba ang simula para hindi paulit-ulit ang kanta
+  try { mus.player.loadVideoById({ videoId: mus.list[i].id, startSeconds: start }); musApplyMute(); } catch (e) {}
+  musNote("🎵 " + mus.list[i].name.replace(/</g, "&lt;")); musCheck();
+}
+function musStart() {
+  mus.want = true;
+  if (!mus.ready) { musLoadApi(); return; }
+  if (mus.cur < 0) musNext(); else { try { mus.player.playVideo(); } catch (e) {} }
+}
+musLoadApi();
+setTimeout(() => { if (!mus.ready && mus.want) { musNote("⚠️ Hindi ma-load ang YouTube player (offline o naka-block)"); } }, 6000);
+function lobbySfx() { sfxOn = !sfxOn; renderLobby(); }
+const _rl8 = renderLobby;
+renderLobby = function () {
+  _rl8(); if (!lobbyOpen) return;
+  const pl = q(".lb-play"); if (!pl) return;
+  pl.insertAdjacentHTML("beforebegin", `<div class="lb-music"><div class="lb-lbl">🎵 Musika — Bing Rodrigo (YouTube)</div>
+    <button onclick="musNext()">🔁 Ulitin ang kanta</button>
+    <button onclick="lobbySfx()">SFX: ${sfxOn ? "ON" : "OFF"}</button>
+    <small>Paulit-ulit na tumutugtog • kailangan ng internet</small></div>`);
+};
+const _lp8 = lobbyPlay; lobbyPlay = function () { _lp8(); musStart(); };
+const _render8 = render;
+render = function () {
+  _render8();
+  const hl = q(".hud-left");
+  if (hl && mus.list.length > 1) hl.insertAdjacentHTML("beforeend", '<button class="circle-btn" onclick="musNext()" title="Susunod na kanta">⏭</button>');
+};
+renderLobby();
+</script>
+</body>
+</html>

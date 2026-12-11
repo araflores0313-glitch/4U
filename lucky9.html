@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Papa's Lucky Nine 🎰</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:radial-gradient(ellipse at 50% 0%,#2d1b46 0%,#11162a 48%,#03050c 100%);color:#f8fafc;min-height:100vh;padding:16px 12px 32px}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:999}
+.wrap{max-width:760px;margin:0 auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.back-btn{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border:1px solid rgba(252,232,166,.4);color:#fce8a6;text-decoration:none;padding:8px 15px;border-radius:999px;font-size:13px;font-weight:700}
+.wallet{display:flex;align-items:center;gap:8px;background:rgba(212,163,83,.18);border:1px solid rgba(252,232,166,.45);padding:7px 14px;border-radius:999px;font-size:13px;font-weight:800;color:#fde68a}
+.reload-btn{background:#d4a353;color:#261602;border:none;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;cursor:pointer}
+.felt{background:radial-gradient(ellipse at center,#146c43 0%,#0b4a2d 70%,#062c1b 100%);border:5px solid #78350f;box-shadow:inset 0 0 45px rgba(0,0,0,.6),0 20px 45px rgba(0,0,0,.6);border-radius:26px;padding:22px 18px}
+.hdr{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.hdr h1{font-family:'Playfair Display',serif;font-size:26px;color:#fde68a}
+.status{background:rgba(0,0,0,.45);border:1px solid rgba(252,232,166,.35);border-radius:14px;padding:10px 14px;font-size:13.5px;font-weight:700;color:#fef3c7;text-align:center;margin-bottom:16px}
+.seat{text-align:center;margin-bottom:16px}
+.seat-lbl{font-family:'Cinzel',serif;font-size:13px;font-weight:800;color:#fde68a;margin-bottom:8px;letter-spacing:1px}
+.hand{display:flex;justify-content:center;gap:10px;min-height:108px;align-items:center}
+.pcard{width:74px;height:106px;background:linear-gradient(180deg,#fff,#f8fafc);border:2px solid #cbd5e1;border-radius:10px;padding:6px 7px;display:flex;flex-direction:column;justify-content:space-between;font-weight:800;font-size:17px;color:#0f172a;box-shadow:0 8px 18px rgba(0,0,0,.4)}
+.pcard.red{color:#dc2626}
+.pcard.back{background:repeating-linear-gradient(45deg,#991b1b,#991b1b 6px,#7f1d1d 6px,#7f1d1d 12px);border:2.5px solid #fde68a}
+.pmid{font-size:28px;text-align:center;line-height:1}
+.btns{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:10px}
+.btn{border:none;border-radius:12px;padding:11px 18px;font-size:13.5px;font-weight:800;cursor:pointer}
+.btn:hover{transform:translateY(-1px)}
+.btn-gold{background:linear-gradient(135deg,#fde68a,#d4a353);color:#261602}
+.btn-green{background:linear-gradient(135deg,#4ade80,#16a34a);color:#052e16}
+.btn-red{background:linear-gradient(135deg,#fb7185,#be123c);color:#fff}
+.btn-dark{background:rgba(15,23,42,.82);color:#f8fafc;border:1px solid rgba(255,255,255,.22)}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="wrap">
+  <div class="topbar">
+    <a class="back-btn" href="index.html#games">← Back to Birthday Games</a>
+    <div class="wallet">💰 Chips: <span id="chips">₱5,000</span> <button class="reload-btn" onclick="reloadChips()">+ ₱2k</button></div>
+  </div>
+  <div class="felt">
+    <div class="hdr"><h1>🎰 Lucky Nine (Bangka vs Papa)</h1><span id="bet-lbl" style="font-size:14px;font-weight:800;color:#fde68a">Bet: ₱100</span></div>
+    <div id="status" class="status">Choose your bet and tap Deal Cards!</div>
+    <div class="seat"><div class="seat-lbl">🎩 BANKER SCORE: <span id="b-sc">?</span></div><div id="b-hand" class="hand"></div></div>
+    <div class="seat"><div class="seat-lbl">👑 PAPA'S SCORE: <span id="p-sc">-</span></div><div id="p-hand" class="hand"></div></div>
+    <div id="btns" class="btns"></div>
+  </div>
+</div>
+<script>
+let ctx=null;
+function sfx(f,d=90,t="sine",v=.07){try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume();const o=ctx.createOscillator(),g=ctx.createGain();o.type=t;o.frequency.value=f;const n=ctx.currentTime;g.gain.setValueAtTime(.0001,n);g.gain.linearRampToValueAtTime(v,n+.02);g.gain.exponentialRampToValueAtTime(.0001,n+d/1000);o.connect(g);g.connect(ctx.destination);o.start(n);o.stop(n+d/1000+.04);}catch(e){}}
+function getChips(){try{const v=parseInt(localStorage.getItem("papa_bday_chips"),10);return isNaN(v)?5000:v;}catch(e){return 5000;}}
+function addChips(d){const nv=Math.max(0,getChips()+d);try{localStorage.setItem("papa_bday_chips",String(nv));}catch(e){}document.getElementById("chips").textContent="₱"+nv.toLocaleString();}
+function reloadChips(){addChips(2000);sfx(784,150,"triangle");}
+addChips(0);
+
+const SUITS=["♣","♠","♥","♦"],RANKS=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+function newDeck(){const d=[];for(let s=0;s<4;s++)for(let r=0;r<13;r++)d.push({rank:RANKS[r],suit:SUITS[s],red:s>=2});for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]];}return d;}
+const valOf=c=>c.rank==="A"?1:["10","J","Q","K"].includes(c.rank)?0:parseInt(c.rank,10);
+const score=h=>h.reduce((a,c)=>a+valOf(c),0)%10;
+const cardHtml=c=>c?`<div class="pcard ${c.red?"red":""}"><div>${c.rank}<br><span style="font-size:13px">${c.suit}</span></div><div class="pmid">${c.suit}</div><div style="text-align:right;transform:rotate(180deg)">${c.rank}</div></div>`:`<div class="pcard back"></div>`;
+
+let bet=100,deck=[],pHand=[],bHand=[],phase="bet",msg="Choose your bet and tap Deal Cards!";
+function setBet(a){if(phase==="play")return;const ch=getChips();bet=a==="all"?Math.max(50,ch):Math.min(a,Math.max(50,ch));sfx(520,70);render();}
+function deal(){
+if(getChips()<bet){msg="Not enough chips! Tap + ₱2k above.";render();return;}
+addChips(-bet);deck=newDeck();pHand=[deck.pop(),deck.pop()];bHand=[deck.pop(),deck.pop()];phase="play";sfx(660,100);
+const ps=score(pHand),bs=score(bHand);
+if(ps===9||bs===9){msg=ps===9?"🔥 NATURAL LUCKY NINE! Checking Banker...":"😬 Banker check for Natural 9...";render();setTimeout(resolve,900);}
+else{msg=`Your Score: ${ps} — Hirit (Draw 3rd) or Tama Na (Stand)?`;render();}
+}
+function hirit(){if(phase!=="play"||pHand.length>=3)return;pHand.push(deck.pop());sfx(720,100);resolve();}
+function stand(){if(phase!=="play")return;sfx(500,80);resolve();}
+function resolve(){
+phase="done";let bs=score(bHand);const ps=score(pHand);
+if(bs<=4||(bs===5&&pHand.length===3&&Math.random()<.6)){bHand.push(deck.pop());bs=score(bHand);}
+if(ps>bs){const win=bet*((ps===9&&pHand.length===2)?3:2);addChips(win);msg=`🎉 PANALO KA, PAPA! (${ps} vs ${bs}) Won ₱${win.toLocaleString()}!`;sfx(880,260,"triangle",.1);if(ps===9)confetti();}
+else if(ps===bs){addChips(bet);msg=`🤝 TABLA / TIE! (${ps} vs ${bs}) Bet returned.`;sfx(580,120);}
+else{msg=`😅 Banker wins (${bs} vs ${ps}). Bawi next round, Papa!`;sfx(240,180);}
+render();
+}
+function render(){
+const show=phase==="done";
+document.getElementById("bet-lbl").textContent="Bet: ₱"+bet.toLocaleString();
+document.getElementById("status").textContent=msg;
+document.getElementById("b-sc").textContent=show?score(bHand):"?";
+document.getElementById("p-sc").textContent=pHand.length?score(pHand):"-";
+document.getElementById("b-hand").innerHTML=bHand.length?bHand.map(c=>cardHtml(show?c:null)).join(""):cardHtml(null)+cardHtml(null);
+document.getElementById("p-hand").innerHTML=pHand.length?pHand.map(cardHtml).join(""):cardHtml(null)+cardHtml(null);
+document.getElementById("btns").innerHTML=phase==="play"
+?`<button class="btn btn-gold" onclick="hirit()">🃏 Hirit (Draw 3rd)</button><button class="btn btn-green" onclick="stand()">✋ Tama Na (Stand)</button>`
+:`<button class="btn btn-dark" onclick="setBet(50)">₱50</button><button class="btn btn-dark" onclick="setBet(100)">₱100</button><button class="btn btn-dark" onclick="setBet(250)">₱250</button><button class="btn btn-dark" onclick="setBet(500)">₱500</button><button class="btn btn-red" onclick="setBet('all')">All-In</button><button class="btn btn-gold" onclick="deal()">🎲 Deal Cards!</button>`;
+}
+function confetti(){const c=document.getElementById("fx"),cx=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;const cols=["#fce8a6","#d4a353","#fb7185","#38bdf8","#fff"],ps=Array.from({length:90},()=>({x:Math.random()*c.width,y:Math.random()*-c.height*.3,w:9,h:6,c:cols[Math.floor(Math.random()*cols.length)],vy:Math.random()*4+2,vx:Math.random()*2-1}));(function loop(){cx.clearRect(0,0,c.width,c.height);for(let i=ps.length-1;i>=0;i--){const p=ps[i];p.y+=p.vy;p.x+=p.vx;if(p.y>c.height){ps.splice(i,1);continue;}cx.fillStyle=p.c;cx.fillRect(p.x,p.y,p.w,p.h);}if(ps.length)requestAnimationFrame(loop);else cx.clearRect(0,0,c.width,c.height);})();}
+render();
+</script>
+</body>
+</html>
