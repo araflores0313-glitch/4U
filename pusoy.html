@@ -508,6 +508,15 @@
     }
     .special-pill.show { display: inline-block; }
 
+    /* Now-playing toast */
+    #nowplay {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+      background: rgba(12, 26, 48, 0.92); border: 2px solid #ffd44d; color: #fff4ad;
+      font-weight: 800; font-size: 0.85rem; padding: 8px 16px; border-radius: 999px;
+      z-index: 100000; box-shadow: 0 6px 18px rgba(0,0,0,0.5); animation: popIn 0.25s ease;
+      max-width: 92vw; text-align: center;
+    }
+
     @keyframes popIn {
       from { transform: scale(0.75); opacity: 0; }
       to { transform: scale(1); opacity: 1; }
@@ -539,7 +548,9 @@
         <span id="playerChips">100,000</span>
       </div>
       <button class="pill-btn active" id="colorBtn">🎨 4-Color</button>
-      <button class="pill-btn" id="soundBtn">🔊 Sound</button>
+      <button class="pill-btn active" id="musicBtn">🎵 Music</button>
+      <label class="pill-btn" id="musicPickBtn" style="display:none;">📂 Pumili ng bing_music<input type="file" accept="audio/*" id="musicPick" hidden></label>
+      <button class="pill-btn" id="soundBtn">🔇 SFX Off</button>
       <button class="pill-btn" id="rebuyBtn" style="display:none; background:#d97706;">+ Free 100k</button>
     </div>
   </header>
@@ -628,8 +639,66 @@
       }
     });
 
-    // ===================== SOUND ENGINE =====================
-    let soundOn = true;
+    // ===================== MUSIC: bing_music (local file) =====================
+    // Ilagay ang downloaded song sa SAME folder ng pusoy.html, pangalan: bing_music.mp3 (o .m4a/.wav/.ogg)
+    const MUSIC_EXT = ['mp3', 'm4a', 'wav', 'ogg', 'aac', 'mp4', 'webm'];
+    const mus = { audio: new Audio(), tryIdx: 0, started: false, ok: false, picked: false, on: true };
+    mus.audio.loop = true;
+    mus.audio.volume = 0.6;
+
+    function musNote(txt) {
+      const old = document.getElementById('nowplay');
+      if (old) old.remove();
+      const el = document.createElement('div');
+      el.id = 'nowplay';
+      el.textContent = txt;
+      document.body.appendChild(el);
+      setTimeout(() => { if (el.parentNode) el.remove(); }, 3600);
+    }
+
+    mus.audio.addEventListener('error', () => {
+      if (mus.picked) return;
+      if (++mus.tryIdx < MUSIC_EXT.length) {
+        mus.audio.src = 'bing_music.' + MUSIC_EXT[mus.tryIdx];
+        mus.audio.play().catch(() => {});
+      } else {
+        document.getElementById('musicPickBtn').style.display = 'inline-block';
+        musNote('⚠️ Walang nakitang bing_music. Ilagay sa same folder o pindutin ang 📂');
+      }
+    });
+    mus.audio.addEventListener('playing', () => {
+      if (!mus.ok) { mus.ok = true; musNote('🎵 Bing Rodrigo'); document.getElementById('musicPickBtn').style.display = 'none'; }
+    });
+
+    function musStart() {
+      if (mus.started) return;
+      mus.started = true;
+      if (!mus.picked) { mus.tryIdx = 0; mus.audio.src = 'bing_music.' + MUSIC_EXT[0]; }
+      mus.audio.muted = !mus.on;
+      mus.audio.play().catch(() => {});
+    }
+    // Magsisimula ang music sa unang pindot / tap kahit saan (kailangan ng browser)
+    ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, musStart, { once: true }));
+
+    document.getElementById('musicBtn').addEventListener('click', (e) => {
+      mus.on = !mus.on;
+      mus.audio.muted = !mus.on;
+      e.target.textContent = mus.on ? '🎵 Music' : '🔇 Music Off';
+      e.target.classList.toggle('active', mus.on);
+      if (mus.on && mus.started && mus.audio.paused) mus.audio.play().catch(() => {});
+    });
+
+    document.getElementById('musicPick').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      mus.picked = true; mus.started = true;
+      mus.audio.src = URL.createObjectURL(f);
+      mus.audio.muted = !mus.on;
+      mus.audio.play().catch(() => {});
+    });
+
+    // ===================== SOUND EFFECTS (OFF by default — music lang) =====================
+    let soundOn = false;
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     let audioCtx = null;
 
@@ -1349,7 +1418,8 @@
 
     document.getElementById('soundBtn').addEventListener('click', (e) => {
       soundOn = !soundOn;
-      e.target.textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
+      e.target.textContent = soundOn ? '🔊 SFX On' : '🔇 SFX Off';
+      e.target.classList.toggle('active', soundOn);
     });
 
     document.getElementById('rebuyBtn').addEventListener('click', () => {
